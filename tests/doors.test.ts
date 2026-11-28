@@ -61,7 +61,7 @@ describe('the calendar before the first door', () => {
   });
 
   it('gives a locked door its number and date and nothing else', () => {
-    expect(calendar.doors[4]).toEqual({ state: 'locked', door: 5, date: '14 Dec', day: '2026-12-14', label: 'Opens 14 Dec', aria: 'Door 5, opens 14 Dec' });
+    expect(calendar.doors[4]).toEqual({ state: 'locked', door: 5, date: 'Mon, 14 Dec', day: '2026-12-14', label: 'Opens Mon, 14 Dec', aria: 'Door 5, opens Mon, 14 Dec' });
     for (const door of calendar.doors) expect(Object.keys(door).sort()).toEqual(['aria', 'date', 'day', 'door', 'label', 'state']);
   });
 
@@ -85,7 +85,7 @@ describe('the calendar during advent', () => {
     expect(calendar.doors[0]).toEqual({
       state: 'open',
       door: 1,
-      date: '10 Dec',
+      date: 'Thu, 10 Dec',
       day: '2026-12-10',
       today: true,
       label: 'Open today',
@@ -106,8 +106,8 @@ describe('the calendar during advent', () => {
       [4, 'Open today', 'Cities'],
     ]);
     expect(locked(calendar.doors).map((door) => door.label)).toEqual([
-      'Opens 14 Dec', 'Opens 15 Dec', 'Opens 16 Dec', 'Opens 17 Dec', 'Opens 18 Dec', 'Opens 19 Dec',
-      'Opens 20 Dec', 'Opens 21 Dec', 'Opens 22 Dec', 'Opens 23 Dec', 'Opens 24 Dec',
+      'Opens Mon, 14 Dec', 'Opens Tue, 15 Dec', 'Opens Wed, 16 Dec', 'Opens Thu, 17 Dec', 'Opens Fri, 18 Dec', 'Opens Sat, 19 Dec',
+      'Opens Sun, 20 Dec', 'Opens Mon, 21 Dec', 'Opens Tue, 22 Dec', 'Opens Wed, 23 Dec', 'Opens Thu, 24 Dec',
     ]);
     expect(calendar.today).toBe(4);
   });

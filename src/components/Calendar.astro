@@ -1,7 +1,8 @@
 ---
 // The advent calendar: fifteen little wooden doors in stone arches.
 //
-// A locked door is shut, with a padlock on its ring, its number and the day it opens. Over it the
+// Every door wears its number on a small plate. A locked door is shut, with a padlock on its
+// ring, and under it the day it opens ("Opens Thu, 10 Dec"). Over it the
 // mouse pointer turns into a lock; trying it makes it rattle, and it shows nothing. An open door
 // stands open: the tool's own mark in the doorway with its name underneath, and the whole door is
 // one link to the tool. Over it the pointer turns into a golden key. Where there is no pointer
@@ -95,6 +96,10 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
           <li>
             <a class:list={['door', 'door--open', door.today && 'door--today']} href={ref(door.url, site.host)} data-same-tab data-today={door.today ? '' : undefined}>
               <span class="door-way">
+                <span class="door-number">
+                  <span class="eu-visually-hidden">Door </span>
+                  {door.door}
+                </span>
                 <span class="door-inside">
                   <img class="door-mark" src={door.mark ?? yurt} alt="" width="64" height="64" data-mark />
                   <span class="door-name">{door.name}</span>
@@ -108,15 +113,6 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
                 </span>
               </span>
               <span class="door-caption">
-                <span class="door-top">
-                  <span class="door-number">
-                    <span class="eu-visually-hidden">Door </span>
-                    {door.door}
-                  </span>
-                  <time class="door-date" datetime={door.day}>
-                    {door.date}
-                  </time>
-                </span>
                 <span class:list={['door-state', door.today && 'door-state--today']}>
                   <Fa icon={door.today ? faStar : faDoorOpen} />
                   {door.label}
@@ -132,24 +128,23 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
                 <img class="door-arch" src={frame} alt="" />
                 <span class="door-leaf">
                   <img src={leafLocked} alt="" />
+                  <span class="door-number">
+                    <span class="eu-visually-hidden">Door </span>
+                    {door.door}
+                  </span>
                 </span>
                 <span class="door-sign" aria-hidden="true">
                   🔒
                 </span>
               </span>
               <span class="door-caption">
-                <span class="door-top">
-                  <span class="door-number">
-                    <span class="eu-visually-hidden">Door </span>
-                    {door.door}
-                  </span>
-                  <time class="door-date" datetime={door.day} aria-hidden="true">
-                    {door.date}
-                  </time>
-                </span>
                 <span class="door-state">
                   <Fa icon={faLock} />
-                  {door.label}
+                  {/* "Opens" and then the day, which stays in one piece where the line has to break. */}
+                  <span>
+                    {door.label.slice(0, -door.date.length)}
+                    <span class="door-when">{door.date}</span>
+                  </span>
                 </span>
               </span>
             </button>
@@ -520,28 +515,41 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
     }
   }
 
+  /* Under the door: what state it is in, centred, and for an open door what the tool does. */
   .door-caption {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-1);
+    text-align: center;
   }
 
-  .door-top {
-    display: flex;
-    align-items: baseline;
-    align-self: stretch;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
+  /* The door's number, on a small plate like a house number: white with a dark number, so it
+     reads on the wood of a shut door and in the lit doorway of an open one. On a shut door it is
+     fixed to the leaf, high in the middle, and rattles with it; in an open doorway it hangs at
+     the top, clear of the leaf that stands open on the right. */
   .door-number {
+    position: absolute;
+    top: 20%;
+    left: 47.3%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-width: var(--space-8);
+    height: var(--space-8);
+    padding: 0 var(--space-2);
+    border: var(--size-ring) solid var(--charcoal);
+    border-radius: var(--radius-md);
+    background: var(--paper);
+    color: var(--charcoal);
     font: var(--type-subtitle);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
   }
 
-  .door-date {
-    color: var(--ink-muted);
-    font: var(--type-note);
+  .door--open .door-number {
+    top: 24%;
+    left: 43%;
   }
 
   .door-state {
@@ -549,6 +557,10 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
     align-items: center;
     gap: var(--space-2);
     font: var(--type-label);
+  }
+
+  .door-when {
+    white-space: nowrap;
   }
 
   .door--locked .door-state {

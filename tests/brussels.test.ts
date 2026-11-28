@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayAndMonth, dayKey, isoWithOffset, longDate, midnight, midnightOf, offsetMinutes, sameDay, shortDate, wallTime } from '../src/hub/brussels.js';
+import { dayAndMonth, dayKey, isoWithOffset, longDate, midnight, midnightOf, offsetMinutes, sameDay, shortDate, shortDateWithDay, shortWeekday, wallTime } from '../src/hub/brussels.js';
 
 describe('Brussels time', () => {
   it('reads the clocks in Brussels, whatever zone the moment was written in', () => {
@@ -42,6 +42,10 @@ describe('Brussels time', () => {
   it('writes dates the way the doors do', () => {
     const opens = new Date('2026-12-14T00:00:00+01:00');
     expect(shortDate(opens)).toBe('14 Dec');
+    expect(shortDateWithDay(opens)).toBe('Mon, 14 Dec');
+    expect(shortWeekday(new Date('2026-12-10T00:00:00+01:00'))).toBe('Thu');
+    // Still Wednesday evening in UTC, already Thursday in Brussels.
+    expect(shortWeekday(new Date('2026-12-09T23:30:00Z'))).toBe('Thu');
     expect(dayAndMonth(opens)).toBe('14 December');
     expect(longDate(opens)).toBe('14 December 2026');
     expect(shortDate(new Date('2026-09-09T00:00:00+02:00'))).toBe('9 Sep');

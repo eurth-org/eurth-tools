@@ -86,6 +86,20 @@ export function sameDay(a: Date, b: Date): boolean {
   return dayKey(a) === dayKey(b);
 }
 
+const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+/** "Mon": the Brussels day of the week, short. */
+export function shortWeekday(at: Date): string {
+  const wall = wallTime(at);
+  // The Brussels date read as a plain calendar day: its weekday is the same in any zone.
+  return WEEKDAYS_SHORT[new Date(Date.UTC(wall.year, wall.month - 1, wall.day)).getUTCDay()] ?? '';
+}
+
+/** "Mon, 14 Dec": the Brussels day with its weekday, short, for a door. */
+export function shortDateWithDay(at: Date): string {
+  return `${shortWeekday(at)}, ${shortDate(at)}`;
+}
+
 /** "14 Dec": the Brussels day, short, for a door. */
 export function shortDate(at: Date): string {
   const wall = wallTime(at);

@@ -54,7 +54,7 @@ Confirmed by Stijn on 14 November 2026.
 
 ### The calendar's look
 
-Built on 28 and 29 November 2026 (releases 0.2.0 to 0.4.0, below). Still open:
+Built on 28 and 29 November 2026 (releases 0.2.0 to 0.5.0, below). Still open:
 
 - **The red December, for Stijn to confirm or change:**
   - The blue bars, main buttons and links of the hub are red through December. The handbook says eurth-blue never changes; Stijn asked for a red theme here, and December is when the yurt's own disc is red too. It is the hub only: the other tools stay blue. If the whole suite should go red in December, that belongs in @eurth/style (five token overrides, in `src/styles/december.css`).
@@ -78,6 +78,14 @@ Built on 28 and 29 November 2026 (releases 0.2.0 to 0.4.0, below). Still open:
 - The calendar code takes a year, so a 2027 calendar is a new schedule and nothing else. (After the reveal the home page becomes a regular collection: see "The calendar's look".)
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
+
+## 29 November 2026: simpler doors (0.5.0)
+
+Stijn's three changes to a door.
+
+- **The number is on the door,** top-centred, on a small white plate like a house number. On a shut door it is fixed to the leaf and rattles with it; in an open doorway it hangs above the tool's logo.
+- **The small date at the right is gone.**
+- **The line under a locked door is centred and names the weekday:** "Opens Thu, 10 Dec". So is everything else under a door. On a narrow phone the line breaks after "Opens", never inside the day. The note when a locked door is tried says the weekday too.
 
 ## 29 November 2026: a mark of its own (0.4.0)
 

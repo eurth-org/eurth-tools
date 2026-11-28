@@ -119,7 +119,7 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
       const todays = due(moment) >= 1 && dayOf(moment) <= '2026-12-24' ? 1 : 0;
       expect(count(html, TODAY), `${path}: today's door`).toBe(todays);
       expect(count(html, /Open today/g), `${path}: "Open today"`).toBe(todays);
-      expect(count(html, /Opens \d+ Dec/g), `${path}: "Opens …"`).toBe(15 - due(moment));
+      expect(count(html, /Opens\s*<span[^>]*>\s*[A-Z][a-z]{2}, \d+ Dec/g), `${path}: "Opens …"`).toBe(15 - due(moment));
     }
   });
 

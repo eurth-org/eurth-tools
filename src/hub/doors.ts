@@ -7,19 +7,19 @@
  * props of a component. Which doors are open is decided by the moment the site is built,
  * never by the visitor's clock.
  */
-import { dayAndMonth, dayKey, midnightOf, sameDay, shortDate, wallTime } from './brussels.js';
+import { dayAndMonth, dayKey, midnightOf, sameDay, shortDateWithDay, wallTime } from './brussels.js';
 import { checkTools, doorTools, hasLaunched, hostOf, launchOf, type Tool } from './tools.js';
 
 export interface LockedDoor {
   state: 'locked';
   door: number;
-  /** "14 Dec" */
+  /** "Mon, 14 Dec" */
   date: string;
-  /** The day it opens, as YYYY-MM-DD, for a <time> element. */
+  /** The day it opens, as YYYY-MM-DD. */
   day: string;
-  /** "Opens 14 Dec" */
+  /** "Opens Mon, 14 Dec" */
   label: string;
-  /** For screen readers: "Door 5, opens 14 Dec". */
+  /** For screen readers: "Door 5, opens Mon, 14 Dec". */
   aria: string;
 }
 
@@ -80,7 +80,7 @@ export function calendarAt(tools: readonly Tool[], at: Date, marks: Readonly<Rec
 
   const doors = behind.map((tool): Door => {
     const opens = launchOf(tool);
-    const date = shortDate(opens);
+    const date = shortDateWithDay(opens);
     const day = dayKey(opens);
     if (!hasLaunched(tool, at)) {
       return { state: 'locked', door: tool.door, date, day, label: `Opens ${date}`, aria: `Door ${tool.door}, opens ${date}` };
