@@ -20,3 +20,5 @@ What was changed: colours (the originals are black), a dark board behind the doo
 The credit is in the footer of every page that shows the doors (`src/components/ArtCredit.astro`).
 
 The tools' own marks in `src/data/marks/` are another matter: each belongs to its tool and is fetched from that tool's repository (`tools/fetch-marks.mjs`).
+
+The hub's own mark, `mark.svg` (a blue toolbox with the yurt on its side), is nobody else's art: plain shapes and the Eurth yurt from @eurth/style, put together by the same script. `npm run images` makes the favicon, the icons and the sharing image from it.

@@ -218,6 +218,39 @@ write(
   </svg>`,
 );
 
+// ---------------------------------------------------------------------------------------------
+// The hub's own mark: a blue toolbox with the Eurth yurt on its side (Stijn's idea, 29 November
+// 2026: "Tools = toolbox. Instant recognition."). Plain shapes: a handle, a lid and a box. The
+// yurt is the suite's own drawing, placed as it is and only coloured white. A white edge runs
+// round the whole box, unseen on white and what makes the box out on Night. It is the mark in
+// the header, the favicon, the home-screen icons and the mark on the sharing image
+// (tools/make-images.mjs).
+// ---------------------------------------------------------------------------------------------
+const yurtArt = /<g[^>]*>[\s\S]*<\/g>/.exec(readFileSync(new URL('../node_modules/@eurth/style/src/assets/eurth-yurt.svg', import.meta.url), 'utf8'))?.[0];
+if (!yurtArt) throw new Error('No yurt in @eurth/style');
+/** The yurt, so wide, with its middle at a point. Its own box is 257.2 square; the yurt in it is 164.8 wide around (129, 128.6). */
+const yurtAt = (cx, cy, width, fill) => {
+  const scale = width / 164.8;
+  return `<g transform="translate(${(cx - 129 * scale).toFixed(2)} ${(cy - 128.6 * scale).toFixed(2)}) scale(${scale.toFixed(4)})">${yurtArt.replace('currentColor', fill)}</g>`;
+};
+const MARK = { blue: C.blue, deep: '#1b6fa0' /* eurth-blue-deep */, edge: 14 };
+const HANDLE = 'M178 176v-44a26 26 0 0 1 26-26h104a26 26 0 0 1 26 26v44';
+const BOX = '<rect x="64" y="216" width="384" height="232" rx="26"';
+const LID = '<rect x="44" y="168" width="424" height="84" rx="26"';
+write(
+  'mark.svg',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 30 480 480">
+    <g fill="${C.snow}" stroke="${C.snow}" stroke-width="${MARK.edge * 2}" stroke-linejoin="round">
+      <path fill="none" stroke-width="${30 + MARK.edge * 2}" d="${HANDLE}"/>
+      ${BOX}/>${LID}/>
+    </g>
+    <path fill="none" stroke="${MARK.deep}" stroke-width="30" stroke-linejoin="round" d="${HANDLE}"/>
+    ${BOX} fill="${MARK.blue}"/>
+    ${LID} fill="${MARK.deep}"/>
+    ${yurtAt(256, 351, 222, C.snow)}
+  </svg>`,
+);
+
 // Where the leaf and the opening sit inside the arch's picture, as percentages for the CSS.
 const VB = { x: 20, y: -60, w: 483, h: 588 };
 const pct = (n) => `${Math.round(n * 10000) / 100}%`;

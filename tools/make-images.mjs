@@ -1,16 +1,20 @@
 // Makes the pictures that aren't drawn by hand, with the Chrome on this machine: the favicon,
-// the home-screen icons and the sharing image. Run it after changing the sharing image, and
-// commit what it writes to public/:  npm run images
+// the home-screen icons and the sharing image, all from the hub's mark (src/art/mark.svg). Run
+// it after changing the mark or the sharing image, and commit what it writes to public/:
+//   npm run art && npm run images
 //
-// The sharing image shows the yurt, "Free worldbuilding tools" and the calendar's fifteen
+// The sharing image shows the mark, "Free worldbuilding tools" and the calendar's fifteen
 // numbered doors, all closed. It is the same picture on every day of advent and after: it is
 // drawn from numbers alone and never reads the list of tools, so it can't give a door away.
+import { readFileSync } from 'node:fs';
 import { makeImages, sharingImage } from '@eurth/style/images';
 import { resolveColors } from '@eurth/style';
 import tokens from '@eurth/style/tokens.json' with { type: 'json' };
 import { site } from '../eurth.config.mjs';
 
 const night = resolveColors(tokens, 'dark');
+/** The hub's own mark, the toolbox with the yurt on its side: made by tools/make-art.mjs. */
+const mark = readFileSync(new URL('../src/art/mark.svg', import.meta.url), 'utf8').trim();
 const DOORS = 15;
 const COLUMNS = 3;
 const [WIDTH, HEIGHT, GAP] = [128, 92, 12];
@@ -33,6 +37,7 @@ function doors() {
 }
 
 const made = await makeImages({
-  sharing: [{ file: 'og.png', html: sharingImage({ site, art: doors(), title: 'Free worldbuilding tools', line: 'Flags, governments, maps and more, from a community that builds worlds' }) }],
+  logo: mark,
+  sharing: [{ file: 'og.png', html: sharingImage({ site, mark, art: doors(), title: 'Free worldbuilding tools', line: 'Flags, governments, maps and more, from a community that builds worlds' }) }],
 });
 console.log(`Made ${made.map((file) => `public/${file}`).join(', ')}`);

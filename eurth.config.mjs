@@ -30,7 +30,7 @@ export const site = defineSite({
     { href: '/about/', label: 'About' },
   ],
   repo: 'https://github.com/eurth-org/eurth-tools',
-  ogAlt: 'Free worldbuilding tools, at tools.eurth.org: the Eurth yurt beside an advent calendar of fifteen numbered doors, all of them closed.',
+  ogAlt: 'Free worldbuilding tools, at tools.eurth.org: a blue toolbox with the Eurth yurt on its side, beside an advent calendar of fifteen numbered doors, all of them closed.',
   category: 'ReferenceApplication',
   llms: llmsFor(buildTime()),
 });

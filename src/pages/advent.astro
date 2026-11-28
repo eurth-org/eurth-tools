@@ -5,6 +5,7 @@ import { site } from '../../eurth.config.mjs';
 import ArtCredit from '../components/ArtCredit.astro';
 import Calendar from '../components/Calendar.astro';
 import Delight from '../components/Delight.astro';
+import Mark from '../components/Mark.astro';
 import Season from '../components/Season.astro';
 import { adventCopy } from '../content/copy.js';
 import { hubNow } from '../hub/now.js';
@@ -15,6 +16,7 @@ const copy = adventCopy(hub.calendar);
 
 <Page site={site} title={copy.title} description={copy.description} ogAlt={copy.ogAlt} crumbs={[{ name: copy.heading, path: '/advent/' }]}>
   <Season slot="head" />
+  <Mark slot="mark" />
   <div class="advent-page">
     <Calendar calendar={hub.calendar} level={1} festive={hub.look.festive} />
 

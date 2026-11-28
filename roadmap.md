@@ -54,7 +54,7 @@ Confirmed by Stijn on 14 November 2026.
 
 ### The calendar's look
 
-Built on 28 November 2026 (releases 0.2.0 to 0.3.2, below). Still open:
+Built on 28 and 29 November 2026 (releases 0.2.0 to 0.4.0, below). Still open:
 
 - **The red December, for Stijn to confirm or change:**
   - The blue bars, main buttons and links of the hub are red through December. The handbook says eurth-blue never changes; Stijn asked for a red theme here, and December is when the yurt's own disc is red too. It is the hub only: the other tools stay blue. If the whole suite should go red in December, that belongs in @eurth/style (five token overrides, in `src/styles/december.css`).
@@ -62,7 +62,6 @@ Built on 28 November 2026 (releases 0.2.0 to 0.3.2, below). Still open:
   - Links are the same red as error text in December (`danger-text`, the only red that reaches 7:1 as text). An error always carries a word or an icon as well, so nothing rests on the colour.
   - What is chosen ("Open today", a pressed switch) is red with the ground's colour as its label, not the brand's blue and white.
   - Pointing at a door on the red card draws a white ring around it; the usual pale fill would leave white words with nothing to stand on.
-- **The header's yurt turns red by the visitor's clock** (the suite's seasonal yurt), the red theme by the build's. Both mean December, so they agree except around midnight on 1 December and 1 January.
 - **The browser's own bar** (the theme colour on a phone) stays white or Night: the shell sets it, and it never was the blue of the bars.
 
 - **Three tools have no logo of their own yet** (late on 28 November; it was fourteen that afternoon, and eleven were drawn during the evening). Their repositories still carry the plain yurt as `favicon.svg`, so the hub shows the yurt for them. Each build fetches the marks afresh (`tools/fetch-marks.mjs`), so a tool's logo appears here the night after it is drawn, with nothing to do in this repo; the copies in `src/data/marks/` are only what a build falls back on when a fetch fails. Worth a look on 9 December: `npm run marks` says how many tools have one.
@@ -71,14 +70,20 @@ Built on 28 November 2026 (releases 0.2.0 to 0.3.2, below). Still open:
   - The lock and the key are emoji, as asked, and so an exception to the handbook's "no emoji in the interface". Over a door the mouse pointer itself turns into them (0.3.1); the keyboard and touch screens get them as a badge on the door. The key is the one that is golden on Apple devices (🔑); the old key (🗝️) is grey there. How either looks depends on the device (`src/components/Calendar.astro`).
   - The pitch stays under an open door, and the address is in the link only.
 - **A look on a real phone,** and at the doors opening with motion on: the checks here were in headless Chrome and the in-app browser.
-- **The sharing image** still shows fifteen plain numbered doors, drawn before the wooden ones. Redrawing it with them is a small job (`tools/make-images.mjs`).
-- **For Foundations:** @eurth/style could hand each tool's mark over with the schedule, so the hub need not fetch them; the emoji exception belongs in the handbook if it stays; and so does the red December, with a red that is a text ground in its own right (the card borrows the light theme's `danger-text`, and `festive-red` is too light for words).
+- **The sharing image** carries the toolbox mark since 0.4.0, but still shows fifteen plain numbered doors, drawn before the wooden ones. Redrawing it with them is a small job (`tools/make-images.mjs`).
+- **For Foundations:** @eurth/style could hand each tool's mark over with the schedule, so the hub need not fetch them; the emoji exception belongs in the handbook if it stays; the hub's own mark (the handbook gives the hub the plain yurt); and so does the red December, with a red that is a text ground in its own right (the card borrows the light theme's `danger-text`, and `festive-red` is too light for words).
 
 ### Later
 
 - The calendar code takes a year, so a 2027 calendar is a new schedule and nothing else. (After the reveal the home page becomes a regular collection: see "The calendar's look".)
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
+
+## 29 November 2026: a mark of its own (0.4.0)
+
+- **The hub has its own logo: a blue toolbox with the white Eurth yurt on its side.** Stijn's idea, chosen from six versions as the plainest: "Tools = toolbox. Instant recognition." A handle, a lid and a box in two blues; the yurt is the suite's own, placed as it is, and large enough to reach up to the lid. A white edge runs round the box, unseen on white and what makes the box out on Night.
+- **Where it shows:** in the header in place of the yurt, as the favicon, on the home-screen icons and on the sharing image (which still shows the fifteen numbered doors). All made from one file, `src/art/mark.svg`: `npm run art`, then `npm run images`.
+- **The handbook says** the plain yurt belongs to Eurth itself and to pages that are no tool's, the hub among them; this is Stijn's change to that, for the hub. The header's seasonal yurt no longer shows here: the shell leaves a tool's own mark alone.
 
 ## 28 November 2026: Christmas from today (0.3.2)
 

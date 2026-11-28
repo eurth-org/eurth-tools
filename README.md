@@ -19,6 +19,7 @@ The site is rebuilt once a day, and each build contains only the doors that are 
 | December's look, and the plain collection after the reveal | `src/hub/look.ts` |
 | The red theme of December: the mark in each page's head, and the tokens it re-points | `src/components/Season.astro`, `src/styles/december.css` |
 | The doors' pictures, their originals and credits | `src/art/`, `tools/make-art.mjs` |
+| The hub's own mark, the toolbox with the yurt: in the header, the favicon, the icons and the sharing image | `src/art/mark.svg`, `src/components/Mark.astro`, `tools/make-images.mjs` |
 | Days and midnights in Europe/Brussels | `src/hub/brussels.ts` |
 | The nightly run's plan: build for midnight and wait, or build for now | `src/hub/clock.ts` |
 | The no-hints scanner | `src/hub/spoilers.ts` |

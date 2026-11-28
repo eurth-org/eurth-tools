@@ -13,6 +13,7 @@ import ArtCredit from '../components/ArtCredit.astro';
 import Calendar from '../components/Calendar.astro';
 import Delight from '../components/Delight.astro';
 import LiveTools from '../components/LiveTools.astro';
+import Mark from '../components/Mark.astro';
 import Season from '../components/Season.astro';
 import { homeCopy, NATION } from '../content/copy.js';
 import { hubNow } from '../hub/now.js';
@@ -37,6 +38,7 @@ const itemList = {
 
 <Page site={site} jsonld={[itemList]}>
   <Season slot="head" />
+  <Mark slot="mark" />
   <div class="home">
     <header class="eu-stack intro">
       <p class="eu-kicker">{copy.eyebrow}</p>
