@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { llmsFor, site as SITE } from '../eurth.config.mjs';
-import { aboutCopy, adventCopy, calendarCopy, CHANGELOG, dayRange, homeCopy, JOIN, NATION, NOT_FOUND, segments, TOASTS } from '../src/content/copy.js';
+import { aboutCopy, adventCopy, ART, calendarCopy, CHANGELOG, dayRange, homeCopy, JOIN, NATION, NOT_FOUND, segments, TOASTS } from '../src/content/copy.js';
 import { calendarAt } from '../src/hub/doors.js';
 import { liveTool, liveTools } from '../src/hub/live.js';
 import { describeFinding, findSpoilers, secretsAt } from '../src/hub/spoilers.js';
@@ -16,7 +16,10 @@ function everyWord(moment: Date): string {
     SITE,
     JOIN,
     homeCopy(calendar),
+    homeCopy(calendar, { collection: true }),
     adventCopy(calendar),
+    ART,
+    TOASTS.locked('6', '15 Dec'),
     CHANGELOG,
     CHANGELOG.version('1.0.0'),
     aboutCopy({ github: false }),

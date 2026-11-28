@@ -1,7 +1,7 @@
 {
   "name": "eurth-tools",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "The hub for Eurth's free worldbuilding tools, at tools.eurth.org, with an advent calendar that opens one new tool a day.",
   "license": "Apache-2.0",
@@ -10,7 +10,10 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node tools/fetch-marks.mjs",
     "build": "astro build",
+    "marks": "node tools/fetch-marks.mjs",
+    "art": "node tools/make-art.mjs",
     "preview": "npm run build && wrangler dev",
     "check": "astro check",
     "test": "vitest run",

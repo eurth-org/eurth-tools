@@ -1,13 +1,35 @@
 ---
-// The advent calendar: fifteen doors. A locked door is its number and its date; an open door is
-// a link to its tool; today's door has a ring and the words "Open today" (never colour alone).
+// The advent calendar: fifteen little wooden doors in stone arches.
 //
-// No hints: this prints only what doors.ts hands over, and a LockedDoor has no name to print.
-// Which doors are open was decided when the site was built.
+// A locked door is shut, with a padlock on its ring, its number and the day it opens. Pointing at
+// it (or moving to it with the keyboard) shows a lock; trying it makes it rattle, and it shows
+// nothing. An open door stands open: the tool's own mark in the doorway with its name underneath,
+// and the whole door is one link to the tool. Pointing at it shows a golden key. Today's door has
+// a ring and the words "Open today" (never a picture or a colour alone).
+//
+// No hints: this prints only what doors.ts hands over, and a LockedDoor has no name or mark to
+// print. Every locked door wears the same picture. Which doors are open was decided when the
+// site was built.
+//
+// The lock and the key are emoji, which the handbook otherwise keeps out of the interface: Stijn
+// asked for them here (28 November 2026). They are decoration only, hidden from screen readers;
+// the words say the same.
+//
+// The pictures are made by tools/make-art.mjs from Lorc's icons (src/art/CREDITS.md). Where the
+// leaf and the doorway sit inside the arch (the percentages below) comes from that script.
 import { ref } from '@eurth/style/build';
 import Fa from '@eurth/style/components/Fa.astro';
+import yurt from '@eurth/style/assets/eurth-yurt-circle.svg?url';
 import { faDoorOpen, faLock, faStar } from '@fortawesome/free-solid-svg-icons';
 import { site } from '../../eurth.config.mjs';
+import archSnow from '../art/door-arch-snow.svg?url';
+import arch from '../art/door-arch.svg?url';
+import bell from '../art/bell.svg?url';
+import leafLocked from '../art/door-leaf-locked.svg?url';
+import leaf from '../art/door-leaf.svg?url';
+import pine from '../art/pine.svg?url';
+import flakeA from '../art/snowflake-a.svg?url';
+import flakeB from '../art/snowflake-b.svg?url';
 import { calendarCopy } from '../content/copy.js';
 import type { Calendar } from '../hub/doors.js';
 
@@ -15,15 +37,45 @@ interface Props {
   calendar: Calendar;
   /** The heading's level: 2 on the home page, where the page has its own h1; 1 on the advent page. */
   level?: 1 | 2;
+  /** December's dress: snow on the arches and a few trimmings. Decided by the build's clock. */
+  festive?: boolean;
 }
-const { calendar, level = 2 } = Astro.props;
+const { calendar, level = 2, festive = false } = Astro.props;
 const copy = calendarCopy(calendar);
 const Heading = `h${level}` as 'h1' | 'h2';
+const frame = festive ? archSnow : arch;
+// Where each snowflake falls: across, how big, how slow, how late. Fixed, so every build is the same.
+const flakes = [
+  [4, 3, 13, 0],
+  [13, 2, 17, 6],
+  [22, 4, 11, 3],
+  [31, 2, 19, 9],
+  [42, 3, 14, 1],
+  [53, 2, 16, 7],
+  [61, 4, 12, 4],
+  [70, 2, 18, 10],
+  [79, 3, 15, 2],
+  [88, 2, 13, 8],
+  [95, 3, 17, 5],
+] as const;
 ---
 
-<section class="advent eu-stack" aria-labelledby="advent-heading">
+<section class:list={['advent', 'eu-stack', festive && 'advent--festive']} aria-labelledby="advent-heading">
+  {
+    festive && (
+      <div class="snowfall" aria-hidden="true">
+        {flakes.map(([left, size, seconds, delay], i) => (
+          <img src={i % 2 ? flakeB : flakeA} alt="" style={`left:${left}%;width:calc(var(--space-2) * ${size});animation-duration:${seconds}s;animation-delay:-${delay}s`} />
+        ))}
+      </div>
+    )
+  }
   <header class="advent-head">
-    <Heading id="advent-heading">{copy.heading}</Heading>
+    <Heading id="advent-heading">
+      {festive && <img class="trim" src={pine} alt="" />}
+      {copy.heading}
+      {festive && <img class="trim" src={bell} alt="" />}
+    </Heading>
     <p class="eu-muted">{copy.strap}</p>
   </header>
   <p class="advent-intro">{copy.intro} <span class="advent-status">{copy.status}</span></p>
@@ -34,52 +86,65 @@ const Heading = `h${level}` as 'h1' | 'h2';
         door.state === 'open' ? (
           <li>
             <a class:list={['door', 'door--open', door.today && 'door--today']} href={ref(door.url, site.host)} data-same-tab data-today={door.today ? '' : undefined}>
-              <span class="door-top">
-                <span class="door-number">
-                  <span class="eu-visually-hidden">Door </span>
-                  {door.door}
+              <span class="door-way">
+                <span class="door-inside">
+                  <img class="door-mark" src={door.mark ?? yurt} alt="" width="64" height="64" data-mark />
+                  <span class="door-name">{door.name}</span>
                 </span>
-                <time class="door-date" datetime={door.day}>
-                  {door.date}
-                </time>
+                <img class="door-arch" src={frame} alt="" />
+                <span class="door-leaf">
+                  <img src={leaf} alt="" />
+                </span>
+                <span class="door-sign" aria-hidden="true">
+                  🔑
+                </span>
               </span>
-              <span class:list={['door-state', door.today && 'door-state--today']}>
-                <Fa icon={door.today ? faStar : faDoorOpen} />
-                {door.label}
-              </span>
-              <span class="door-name">{door.name}</span>
-              <span class="door-pitch">{door.pitch}</span>
-              <span class="door-host eu-data">
-                {door.host.split('.').map((part, i) => (
-                  <>
-                    {i > 0 && (
-                      <>
-                        .<wbr />
-                      </>
-                    )}
-                    {part}
-                  </>
-                ))}
+              <span class="door-caption">
+                <span class="door-top">
+                  <span class="door-number">
+                    <span class="eu-visually-hidden">Door </span>
+                    {door.door}
+                  </span>
+                  <time class="door-date" datetime={door.day}>
+                    {door.date}
+                  </time>
+                </span>
+                <span class:list={['door-state', door.today && 'door-state--today']}>
+                  <Fa icon={door.today ? faStar : faDoorOpen} />
+                  {door.label}
+                </span>
+                <span class="door-pitch">{door.pitch}</span>
               </span>
             </a>
           </li>
         ) : (
           <li>
-            <div class="door door--locked">
-              <span class="door-top">
-                <span class="door-number">
-                  <span class="eu-visually-hidden">Door </span>
-                  {door.door}
+            <button class="door door--locked" type="button" data-locked={door.door} data-date={door.date}>
+              <span class="door-way">
+                <img class="door-arch" src={frame} alt="" />
+                <span class="door-leaf">
+                  <img src={leafLocked} alt="" />
                 </span>
-                <time class="door-date" datetime={door.day} aria-hidden="true">
-                  {door.date}
-                </time>
+                <span class="door-sign" aria-hidden="true">
+                  🔒
+                </span>
               </span>
-              <span class="door-state">
-                <Fa icon={faLock} />
-                {door.label}
+              <span class="door-caption">
+                <span class="door-top">
+                  <span class="door-number">
+                    <span class="eu-visually-hidden">Door </span>
+                    {door.door}
+                  </span>
+                  <time class="door-date" datetime={door.day} aria-hidden="true">
+                    {door.date}
+                  </time>
+                </span>
+                <span class="door-state">
+                  <Fa icon={faLock} />
+                  {door.label}
+                </span>
               </span>
-            </div>
+            </button>
           </li>
         ),
       )
@@ -88,6 +153,64 @@ const Heading = `h${level}` as 'h1' | 'h2';
 </section>
 
 <style>
+  .advent {
+    position: relative;
+  }
+
+  /* December: the calendar sits on a raised ground, with snow drifting down behind the doors. */
+  .advent--festive {
+    /* The strip at the foot is where the snow lies when nothing may move. */
+    padding: var(--space-6) var(--space-4) var(--space-12);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    overflow: hidden;
+  }
+
+  .advent--festive > :not(.snowfall) {
+    position: relative;
+  }
+
+  /* Snow never passes behind words: every block of text stands on the ground's own colour, so a
+     flake goes out of sight there and the text keeps its full contrast. */
+  .advent--festive .advent-head,
+  .advent--festive .advent-intro,
+  .advent--festive .door-caption {
+    background: var(--surface-raised);
+  }
+
+  .advent--festive .door:hover .door-caption {
+    background: none;
+  }
+
+  .snowfall {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .snowfall img {
+    position: absolute;
+    top: calc(var(--space-12) * -1);
+    height: auto;
+    aspect-ratio: 1;
+    animation: snow-fall linear infinite;
+  }
+
+  @keyframes snow-fall {
+    from {
+      transform: translateY(0) rotate(0);
+    }
+    to {
+      transform: translateY(calc(var(--space-16) * 30)) rotate(200deg);
+    }
+  }
+
+  .trim {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.12em;
+  }
+
   .advent-head {
     display: flex;
     flex-wrap: wrap;
@@ -113,12 +236,10 @@ const Heading = `h${level}` as 'h1' | 'h2';
     display: grid;
     /* Fifteen doors: three rows of five, five rows of three on a tablet, two across on a phone. */
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-4) var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
-    /* Room for a door to swing towards the reader. */
-    perspective: calc(var(--space-16) * 12);
   }
 
   @media (max-width: 900px) {
@@ -137,46 +258,158 @@ const Heading = `h${level}` as 'h1' | 'h2';
     display: flex;
   }
 
+  /* A door: its picture, and under it its number, its day and what state it is in. */
   .door {
-    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-2);
     min-width: 0;
-    min-height: calc(var(--space-16) * 2.5);
-    padding: var(--space-4);
-    border: 1px solid var(--line-strong);
+    padding: var(--space-2);
+    /* Room for today's ring, so no door shifts when its day comes. */
+    border: var(--size-ring) solid transparent;
     border-radius: var(--radius-md);
-    background: var(--surface-raised);
+    background: none;
     color: var(--ink);
+    font: inherit;
+    text-align: start;
     text-decoration: none;
+    cursor: pointer;
   }
 
-  .door--locked {
-    border-style: dashed;
-    background: transparent;
-    color: var(--ink-muted);
-  }
-
-  a.door:hover {
+  .door:hover {
     background: var(--hover);
   }
 
   /* Today's door: a ring as well as the words. */
   .door--today {
-    border: var(--size-ring) solid var(--accent-text);
+    border-color: var(--accent-text);
+  }
+
+  /* The doorway: the stone arch, what is seen through it, and the leaf of the door on its hinges. */
+  .door-way {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: calc(var(--space-16) * 3.5);
+    margin: 0 auto;
+    aspect-ratio: 483 / 588;
+    /* Room for the leaf to swing towards the reader. */
+    perspective: calc(var(--space-16) * 16);
+  }
+
+  .door-arch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .door-inside {
+    position: absolute;
+    top: 12.59%;
+    left: 14.91%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    width: 70.19%;
+    height: 82.65%;
+    /* The leaf stands open on the right: keep clear of it. */
+    padding: 22% 20% var(--space-2) var(--space-1);
+    border-radius: 50% 50% 0 0 / 31.28% 31.28% 0 0;
+    background: var(--surface);
+    text-align: center;
+  }
+
+  .door-mark {
+    width: 62%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .door-name {
+    max-width: 100%;
+    font: var(--type-label);
+    overflow-wrap: anywhere;
+  }
+
+  .door-leaf {
+    position: absolute;
+    top: 11.56%;
+    left: 11.59%;
+    display: block;
+    width: 81.16%;
+    height: 84.01%;
+    /* The hinges are on the right. */
+    transform-origin: 97.7% 50%;
+  }
+
+  .door-leaf img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .door--open .door-leaf {
+    transform: rotateY(74deg);
+  }
+
+  /* The lock or the key: shown when the door is pointed at, reached by keyboard, or tried. */
+  .door-sign {
+    position: absolute;
+    top: 36%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: var(--space-12);
+    height: var(--space-12);
+    border: var(--size-ring) solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    font: var(--type-headline-sm);
+    /* The device's own colour emoji, so the key is gold where the device has one. */
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+    line-height: 1;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* On an open door the key hangs at the arch's shoulder, clear of the mark and the name. */
+  .door--open .door-sign {
+    top: 14%;
+    left: 14%;
+    width: var(--space-8);
+    height: var(--space-8);
+    font-size: 1.25rem;
+  }
+
+  .door:hover .door-sign,
+  .door:focus-visible .door-sign,
+  .door--tried .door-sign {
+    opacity: 1;
+  }
+
+  .door-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
   }
 
   .door-top {
     display: flex;
     align-items: baseline;
+    align-self: stretch;
     justify-content: space-between;
     gap: var(--space-2);
   }
 
   .door-number {
-    font: var(--type-title);
+    font: var(--type-subtitle);
   }
 
   .door-date {
@@ -187,13 +420,12 @@ const Heading = `h${level}` as 'h1' | 'h2';
   .door-state {
     display: inline-flex;
     align-items: center;
-    align-self: flex-start;
     gap: var(--space-2);
     font: var(--type-label);
   }
 
   .door--locked .door-state {
-    margin-top: auto;
+    color: var(--ink-muted);
   }
 
   .door-state--today {
@@ -203,49 +435,88 @@ const Heading = `h${level}` as 'h1' | 'h2';
     color: var(--on-selected);
   }
 
-  .door-name {
-    margin-top: var(--space-2);
-    font: var(--type-heading);
-  }
-
   .door-pitch {
     font: var(--type-body-sm);
   }
 
-  .door-host {
-    margin-top: auto;
-    padding-top: var(--space-2);
-    color: var(--accent-text);
-    /* A long address breaks after a dot (the markup offers the places), not mid-word. */
-    overflow-wrap: break-word;
+  /* Movement, where it is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .door-leaf {
+      transition: transform 0.25s ease-out;
+    }
+
+    .door-sign {
+      transition: opacity 0.15s ease-out;
+    }
+
+    /* An open door swings a little wider when it is pointed at. */
+    .door--open:hover .door-leaf,
+    .door--open:focus-visible .door-leaf {
+      transform: rotateY(82deg);
+    }
+
+    /* The signature touch: the first time today's door is on screen in a visit, it swings open
+       on its hinges. The script adds the class; without script the door simply stands open. */
+    .door--swinging .door-leaf {
+      animation: door-open 0.45s ease-out both;
+    }
+
+    /* A locked door that is tried rattles in its frame, and stays shut. */
+    .door--rattling .door-leaf {
+      animation: door-rattle 0.4s ease-in-out;
+    }
   }
 
-  /* The signature touch: the first time today's door is on screen in a visit, a closed leaf
-     swings away on its hinge and shows what is behind it. The script adds the class; without
-     script, or for reduced motion, the door is simply open. */
-  .door--swinging::after {
-    content: '';
-    position: absolute;
-    inset: calc(var(--size-ring) * -1);
-    border: var(--size-ring) solid var(--accent-text);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    transform-origin: left center;
-    animation: door-swing 0.45s ease-in forwards;
-    pointer-events: none;
-  }
-
-  @keyframes door-swing {
+  @keyframes door-open {
     from {
       transform: rotateY(0);
-      opacity: 1;
-    }
-    80% {
-      opacity: 1;
     }
     to {
-      transform: rotateY(-88deg);
-      opacity: 0;
+      transform: rotateY(74deg);
+    }
+  }
+
+  @keyframes door-rattle {
+    0%,
+    100% {
+      transform: rotateY(0);
+    }
+    20% {
+      transform: rotateY(9deg);
+    }
+    40% {
+      transform: rotateY(0);
+    }
+    60% {
+      transform: rotateY(6deg);
+    }
+    80% {
+      transform: rotateY(0);
+    }
+  }
+
+  /* Motion switched off for the visit, or on the device: nothing moves, and the snow lies still. */
+  :global(html[data-motion='still']) .door-leaf,
+  :global(html[data-motion='still']) .door-sign {
+    transition: none;
+    animation: none;
+  }
+
+  :global(html[data-motion='still']) .door--open .door-leaf {
+    transform: rotateY(74deg);
+  }
+
+  :global(html[data-motion='still']) .snowfall img {
+    top: auto;
+    bottom: var(--space-2);
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snowfall img {
+      top: auto;
+      bottom: var(--space-2);
+      animation: none;
     }
   }
 </style>

@@ -1,0 +1,13 @@
+---
+// The footer's line for the calendar's pictures: whose they are, where from and under which
+// licence (CC BY asks for exactly this). On every page that shows the doors.
+import { ref } from '@eurth/style/build';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
+import { faPaintbrush } from '@fortawesome/free-solid-svg-icons';
+import { site } from '../../eurth.config.mjs';
+import { ART } from '../content/copy.js';
+---
+
+<ThanksItem icon={faPaintbrush}>
+  {ART.text}{' '}<a href={ref(ART.source.href, site.host)}>{ART.source.label}</a>{' '}(<a href={ref(ART.licence.href, site.host)}>{ART.licence.label}</a>), coloured and put together for this page.
+</ThanksItem>

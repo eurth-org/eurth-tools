@@ -11,12 +11,21 @@ import changelog from '../data/changelog.json';
 import sections from '../data/sections.json';
 import type { Release } from './changelog.js';
 import { hubAt, type Hub, type HubData } from './index.js';
+import type { MarkFiles } from './marks.js';
 import type { SectionInfo } from './sections.js';
 import type { Tool } from './tools.js';
 
-/** The three data files the hub is made from. */
+// Every tool's own mark, as fetched into src/data/marks/ (tools/fetch-marks.mjs). This folder
+// also holds the marks of tools whose doors are closed: hubAt() hands on only the others.
+const markFiles = import.meta.glob<string>('../data/marks/*.svg', { query: '?raw', import: 'default', eager: true });
+
+function marks(): MarkFiles {
+  return Object.fromEntries(Object.entries(markFiles).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ''), svg]));
+}
+
+/** The data files the hub is made from. */
 export function hubData(): HubData {
-  return { tools: everyTool() as Tool[], releases: changelog.releases as Release[], sections: sections.sections as SectionInfo[] };
+  return { tools: everyTool() as Tool[], releases: changelog.releases as Release[], sections: sections.sections as SectionInfo[], marks: marks() };
 }
 
 export interface HubNow extends Hub {

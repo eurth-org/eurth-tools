@@ -1,5 +1,6 @@
 ---
-// The home page: the heading, the advent calendar, the tools that are live, "Your nation" and
+// The home page: the heading, the advent calendar (until the reveal is over: from January the
+// home page is a plain collection of every tool), the tools that are live, "Your nation" and
 // one call to join Eurth. All of it is real HTML from the build, so it reads with JavaScript
 // off; only reading a profile file needs script.
 //
@@ -8,6 +9,7 @@
 import { ref } from '@eurth/style/build';
 import Page from '@eurth/style/components/Page.astro';
 import { site } from '../../eurth.config.mjs';
+import ArtCredit from '../components/ArtCredit.astro';
 import Calendar from '../components/Calendar.astro';
 import Delight from '../components/Delight.astro';
 import LiveTools from '../components/LiveTools.astro';
@@ -16,7 +18,7 @@ import { hubNow } from '../hub/now.js';
 import Nation from '../tool/Nation.svelte';
 
 const hub = hubNow();
-const copy = homeCopy(hub.calendar);
+const copy = homeCopy(hub.calendar, hub.look);
 
 // Links from one Eurth site to another say where the visitor came from.
 const sections = hub.sections.map((section) => (section.tool ? { ...section, tool: { ...section.tool, url: ref(section.tool.url, site.host) } } : section));
@@ -40,9 +42,17 @@ const itemList = {
       <p class="eu-lead">{copy.intro}</p>
     </header>
 
-    <Calendar calendar={hub.calendar} />
+    {!hub.look.collection && <Calendar calendar={hub.calendar} festive={hub.look.festive} />}
 
     <LiveTools heading={copy.live.heading} badge={copy.live.badge} tools={hub.live} />
+
+    {
+      hub.look.collection && (
+        <p class="archive">
+          {copy.archive.text}{' '}<a href={copy.archive.link.href}>{copy.archive.link.label}</a>
+        </p>
+      )
+    }
 
     <div class="pair">
       <section class="eu-card" aria-labelledby="nation-heading">
@@ -62,6 +72,7 @@ const itemList = {
   </div>
 
   <Delight />
+  {!hub.look.collection && <ArtCredit slot="thanks" />}
 </Page>
 
 <style>
@@ -84,5 +95,10 @@ const itemList = {
 
   .pair p {
     margin: 0;
+  }
+
+  .archive {
+    margin: 0;
+    color: var(--ink-muted);
   }
 </style>

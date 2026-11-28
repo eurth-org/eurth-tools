@@ -18,9 +18,12 @@ export interface LiveTool {
   sinceLabel: string;
   /** Its door in the advent calendar, if it came through one. */
   door?: number;
+  /** Its own mark, as an address for an <img>, if it has drawn one. */
+  mark?: string;
 }
 
-export function liveTools(tools: readonly Tool[], at: Date): LiveTool[] {
+/** @param marks the marks a page may show at this moment, by tool id (marksAt() in marks.ts) */
+export function liveTools(tools: readonly Tool[], at: Date, marks: Readonly<Record<string, string>> = {}): LiveTool[] {
   return tools
     .filter((tool) => tool.kind !== 'hub' && hasLaunched(tool, at))
     .map((tool) => {
@@ -35,11 +38,12 @@ export function liveTools(tools: readonly Tool[], at: Date): LiveTool[] {
         since: dayKey(launch),
         sinceLabel: longDate(launch),
         ...(tool.door !== undefined ? { door: tool.door } : {}),
+        ...(marks[tool.id] ? { mark: marks[tool.id] } : {}),
       };
     });
 }
 
 /** One live tool by its id, or nothing if it hasn't launched (or doesn't exist): for "Open the card". */
-export function liveTool(tools: readonly Tool[], at: Date, id: string): LiveTool | undefined {
-  return liveTools(tools, at).find((tool) => tool.id === id);
+export function liveTool(tools: readonly Tool[], at: Date, id: string, marks: Readonly<Record<string, string>> = {}): LiveTool | undefined {
+  return liveTools(tools, at, marks).find((tool) => tool.id === id);
 }

@@ -2,7 +2,8 @@
  * The hub's words: every heading, paragraph, label, title and description, in one place.
  *
  * British English, sentence case for headings, the staff voice: plain, warm, a dry joke allowed
- * (never in errors). No emoji.
+ * (never in errors). No emoji in the words; the lock and the key on the calendar's doors are the
+ * one exception (Calendar.astro).
  *
  * NO HINTS: nothing here may name a tool whose door could still be closed, and that includes a
  * capital at the start of a sentence. Several doors hide everyday words, so write "the advent
@@ -55,16 +56,24 @@ export function calendarCopy(calendar: Calendar): { heading: string; strap: stri
   };
 }
 
-/** The home page. */
-export function homeCopy(calendar: Calendar) {
+/**
+ * The home page.
+ * @param collection the reveal is over: the home page is a plain collection of every tool
+ */
+export function homeCopy(calendar: Calendar, { collection = false }: { collection?: boolean } = {}) {
   return {
     eyebrow: 'Eurth tools',
     heading: 'Free worldbuilding tools',
     intro: 'Flags, governments, maps and more, made by a worldbuilding community that has been at it since 2004. Free, in your browser, no account needed.',
     calendar: calendarCopy(calendar),
     live: {
-      heading: 'Already live',
+      heading: collection ? 'Every tool' : 'Already live',
       badge: 'Live',
+    },
+    /** Once the reveal is over, the calendar keeps its own page and the home page points to it. */
+    archive: {
+      text: `${calendar.total} of these arrived through the advent calendar of ${calendar.year}, one door a day.`,
+      link: { label: `Advent ${calendar.year}`, href: '/advent/' },
     },
     nation: NATION,
     join: {
@@ -211,6 +220,15 @@ export const NOT_FOUND = {
 export const TOASTS = {
   yurt: 'Home is where the yurt is.',
   doorToday: 'A new door, fresh off its hinges.',
+  /** Said when a locked door is tried: "Door 6 is locked. It opens on 15 Dec." */
+  locked: (door: string, date: string) => `Door ${door} is locked. It opens on ${date}.`,
+} as const;
+
+/** Whose pictures the calendar's doors are made from, for the footer. */
+export const ART = {
+  text: "The calendar's doors, padlock, snowflakes, pine and bell are drawn from icons by Lorc, from",
+  source: { label: 'game-icons.net', href: 'https://game-icons.net' },
+  licence: { label: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' },
 } as const;
 
 export interface Segment {

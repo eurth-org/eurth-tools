@@ -8,6 +8,8 @@
 import { changelogAt, type Release, type ShownRelease } from './changelog.js';
 import { calendarAt, type Calendar } from './doors.js';
 import { liveTool, liveTools, type LiveTool } from './live.js';
+import { lookAt, type Look } from './look.js';
+import { marksAt, type MarkFiles } from './marks.js';
 import type { LiveSection } from './nation.js';
 import { liveSections, type SectionInfo } from './sections.js';
 import type { Tool } from './tools.js';
@@ -16,6 +18,8 @@ export interface HubData {
   tools: readonly Tool[];
   releases: readonly Release[];
   sections: readonly SectionInfo[];
+  /** Every tool's own mark, as SVG text by tool id: also of tools whose doors are closed. Only launched tools' marks come out of hubAt(). */
+  marks?: MarkFiles;
 }
 
 export interface Hub {
@@ -32,6 +36,8 @@ export interface Hub {
   sections: LiveSection[];
   /** Where "Open the card" leads, once that tool is live. */
   card?: LiveTool;
+  /** How the hub is dressed today: the Christmas look, or a plain collection once the reveal is over. */
+  look: Look;
 }
 
 /** The id of the tool that shows a whole profile on one page. */
@@ -39,14 +45,17 @@ const CARD = 'card';
 
 export function hubAt(data: HubData, at: Date): Hub {
   const changelog = changelogAt(data.releases, data.tools, at);
-  const card = liveTool(data.tools, at, CARD);
+  const marks = marksAt(data.tools, at, data.marks ?? {});
+  const card = liveTool(data.tools, at, CARD, marks);
+  const calendar = calendarAt(data.tools, at, marks);
   return {
     builtFor: at.toISOString(),
-    calendar: calendarAt(data.tools, at),
-    live: liveTools(data.tools, at),
+    calendar,
+    live: liveTools(data.tools, at, marks),
     releases: changelog.shown,
     heldReleases: changelog.held.length,
     sections: liveSections(data.sections, data.tools, at),
     ...(card ? { card } : {}),
+    look: lookAt(calendar.year, at),
   };
 }

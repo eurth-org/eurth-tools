@@ -7,16 +7,19 @@
  *   - its name as a whole word with its capital ("Dynasty", "DYNASTY"). Lower case is let
  *     through on purpose: several names are everyday words, and "the advent calendar" or
  *     "ID cards" gives nothing away;
- *   - and, where asked, its id as a quoted string, a path segment or a fragment ("dynasty").
+ *   - and, where asked, its id as a quoted string, a path segment or a fragment ("dynasty");
+ *   - its own mark (its logo): the shapes of that drawing which no permitted drawing shares, in
+ *     the page as markup or inside a data: address.
  * The paths of the files are checked too ("doors/dynasty.png").
  *
  * A finding says which file, which door and what kind, and never repeats the secret itself, so
  * a failing CI log is not a spoiler either. BUILD AND TEST TIME ONLY: this module is handed the
  * very names it guards.
  */
+import { markFingerprints, type MarkFiles } from './marks.js';
 import { hasLaunched, hostOf, type Tool } from './tools.js';
 
-export type SpoilerKind = 'address' | 'pitch' | 'name' | 'id' | 'path';
+export type SpoilerKind = 'address' | 'pitch' | 'name' | 'id' | 'path' | 'mark';
 
 /** A locked tool, as the scanner needs it. */
 export interface Secret {
@@ -26,6 +29,8 @@ export interface Secret {
   name: string;
   host: string;
   pitch: string;
+  /** What gives its mark away: shapes of its drawing that nothing permitted shares. Empty when it has no mark of its own. */
+  marks?: string[];
 }
 
 export interface Finding {
@@ -55,23 +60,41 @@ export interface Allowance {
 
 export interface ScanOptions {
   file?: string;
-  /** What to look for. Default: address, pitch and name. */
+  /** What to look for. Default: address, pitch, name and mark. */
   kinds?: readonly SpoilerKind[];
   allow?: readonly Allowance[];
 }
 
-const DEFAULT_KINDS: readonly SpoilerKind[] = ['address', 'pitch', 'name'];
+const DEFAULT_KINDS: readonly SpoilerKind[] = ['address', 'pitch', 'name', 'mark'];
 const NEAR = 60;
+
+/** The tools' marks, for the scanner: every mark there is, and drawings a build may always carry. */
+export interface KnownMarks {
+  /** Every tool's own mark, as SVG text by tool id. */
+  files: MarkFiles;
+  /** Drawings that may be in any build: the Eurth yurt, the site's own icon. */
+  permitted?: readonly string[];
+}
 
 /**
  * The tools no file may mention at this moment.
  * @param self the site's own id: a site may always name itself
+ * @param marks the tools' marks, so a locked tool's mark is looked for as well
  */
-export function secretsAt(tools: readonly Tool[], at: Date, self = 'tools'): Secret[] {
+export function secretsAt(tools: readonly Tool[], at: Date, self = 'tools', marks?: KnownMarks): Secret[] {
   const secrets: Secret[] = [];
+  const shown = marks ? [...(marks.permitted ?? []), ...tools.filter((tool) => hasLaunched(tool, at)).flatMap((tool) => marks.files[tool.id] ?? [])] : [];
   tools.forEach((tool, i) => {
     if (tool.id === self || hasLaunched(tool, at)) return;
-    secrets.push({ ref: tool.door !== undefined ? `door ${tool.door}` : `entry ${i + 1}`, id: tool.id, name: tool.name, host: hostOf(tool), pitch: tool.pitch });
+    const mark = marks?.files[tool.id];
+    secrets.push({
+      ref: tool.door !== undefined ? `door ${tool.door}` : `entry ${i + 1}`,
+      id: tool.id,
+      name: tool.name,
+      host: hostOf(tool),
+      pitch: tool.pitch,
+      ...(mark ? { marks: markFingerprints(mark, shown) } : {}),
+    });
   });
   return secrets;
 }
@@ -169,6 +192,13 @@ function scan(text: string, secrets: readonly Secret[], options: ScanOptions, us
         report(secret, 'name', decoded, offsetsMatching(decoded, whole), name.length);
       }
     }
+    if (kinds.includes('mark')) {
+      for (const shape of secret.marks ?? []) {
+        const plain = offsetsOf(flat, shape);
+        report(secret, 'mark', flat, plain, shape.length);
+        if (!plain.length) report(secret, 'mark', flatUrl, offsetsOf(flatUrl, shape), shape.length);
+      }
+    }
     if (kinds.includes('id')) {
       const id = escapeRegExp(secret.id);
       const quoted = new RegExp(`(["'\`])${id}\\1`, 'g');
@@ -218,15 +248,15 @@ export interface ScanResult {
 }
 
 /**
- * A whole build. Text files are searched for addresses, pitches and names; pictures and other
- * binary files for addresses and pitches only, since four random bytes can spell a short name;
- * and every path is checked as well.
+ * A whole build. Text files are searched for addresses, pitches, names and marks; pictures and
+ * other binary files for addresses and pitches only, since four random bytes can spell a short
+ * name; and every path is checked as well.
  */
 export function scanFiles(files: readonly BuiltFile[], secrets: readonly Secret[], allow: readonly Allowance[] = []): ScanResult {
   const used = new Set<Allowance>();
   const findings = findPathSpoilers(files.map((file) => file.path), secrets);
   for (const file of files) {
-    const kinds: SpoilerKind[] = isTextFile(file.path) ? ['address', 'pitch', 'name'] : ['address', 'pitch'];
+    const kinds: SpoilerKind[] = isTextFile(file.path) ? ['address', 'pitch', 'name', 'mark'] : ['address', 'pitch'];
     findings.push(...scan(file.text, secrets, { file: file.path, kinds, allow }, used));
   }
   return { findings, unused: allow.filter((allowance) => !used.has(allowance)) };

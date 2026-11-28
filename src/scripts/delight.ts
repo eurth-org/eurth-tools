@@ -1,5 +1,5 @@
 // Runs in the browser, on every page. Nothing here knows about any tool: the door it swings is
-// whichever one the build marked as today's.
+// whichever one the build marked as today's, and a locked door is a number and a date.
 import { calm, toast } from '@eurth/style';
 import yurt from '@eurth/style/assets/eurth-yurt-circle.svg?url';
 import { TOASTS } from '../content/copy.js';
@@ -30,6 +30,21 @@ if (door && typeof IntersectionObserver !== 'undefined') {
     { threshold: 0.6 },
   );
   watcher.observe(door);
+}
+
+// A locked door that is tried rattles in its frame and says when it opens. It shows nothing: the
+// page holds only its number and its date.
+const RATTLE_MS = 400;
+for (const locked of document.querySelectorAll<HTMLElement>('[data-locked]')) {
+  locked.addEventListener('click', () => {
+    locked.classList.remove('door--rattling');
+    // Reading a size makes the browser notice the class went away, so the rattle can start again.
+    void locked.offsetWidth;
+    locked.classList.add('door--rattling', 'door--tried');
+    setTimeout(() => locked.classList.remove('door--rattling'), RATTLE_MS + 50);
+    setTimeout(() => locked.classList.remove('door--tried'), 2400);
+    toast(TOASTS.locked(locked.dataset.locked ?? '', locked.dataset.date ?? ''));
+  });
 }
 
 // Easter egg: type "yurt" anywhere (but not into a field) and a little yurt is pitched.

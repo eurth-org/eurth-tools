@@ -8,13 +8,16 @@ Status: live at [tools.eurth.org](https://tools.eurth.org) since 15 November 202
 
 ## No cheating, no hints
 
-The site is rebuilt once a day, and each build contains only the doors that are open, decided by the build server's clock and never the visitor's. A locked door is in the build as its number and its date and nothing else: no name, address or description in any page, script, data file, sitemap, picture or comment. A test (`tests/no-hints.test.ts`) builds the site for every day from 9 to 25 December and searches every file of all seventeen builds for anything about a door that is closed that day.
+The site is rebuilt once a day, and each build contains only the doors that are open, decided by the build server's clock and never the visitor's. A locked door is in the build as its number and its date and nothing else: no name, address, description or logo in any page, script, data file, sitemap, picture or comment. Every locked door wears the same picture. A test (`tests/no-hints.test.ts`) builds the site for every day from 9 to 25 December and searches every file of all seventeen builds for anything about a door that is closed that day.
 
 ## Where things live
 
 | What | Where |
 | --- | --- |
 | The calendar at a moment: locked doors, open doors, today's door | `src/hub/doors.ts` |
+| The tools' own logos: which a page may show, and what gives one away | `src/hub/marks.ts`, `src/data/marks/`, `tools/fetch-marks.mjs` |
+| December's look, and the plain collection after the reveal | `src/hub/look.ts` |
+| The doors' pictures, their originals and credits | `src/art/`, `tools/make-art.mjs` |
 | Days and midnights in Europe/Brussels | `src/hub/brussels.ts` |
 | The nightly run's plan: build for midnight and wait, or build for now | `src/hub/clock.ts` |
 | The no-hints scanner | `src/hub/spoilers.ts` |
@@ -52,11 +55,15 @@ npm test          # needs the build; includes the seventeen no-hints builds (a m
 npm run axe       # accessibility, every page, both themes
 npm run preview   # the built site with its real headers (wrangler dev)
 npm run images    # the sharing image and icons, with the Chrome on this machine
+npm run marks     # fetch every tool's own logo from its repository (every build does this first)
+npm run art       # remake the doors' pictures from the originals in src/art/originals/
 ```
 
 - To see the site as it will be on a given day, set the build's clock: `EURTH_BUILD_TIME=2026-12-13T09:00:00+01:00 npm run preview`. Nothing ever reads the visitor's clock.
 - `NO_HINTS_DAYS=skip npm test` leaves the seventeen builds out while you work on something else. CI never does.
 - Pages print only what `hubNow()` in `src/hub/now.ts` hands them. Don't import `tools.json`, the changelog file or the sections file into a page or a component, and never into anything that runs in the browser.
+- `src/data/marks/` holds the logos of tools whose doors are still closed, as `tools.json` holds their names. Only `hubNow()` may read it, and it hands on the logos of launched tools only. A logo goes on a page in an `<img>`, never as markup.
+- The doors are pictures from `src/art/`, made by `npm run art`. Don't draw figures in code: find free art, keep the original and add it to `src/art/CREDITS.md` and the footer.
 - Every word on the site is in `src/content/copy.ts`. Don't begin a sentence or a heading there with a word a door might hide; the tests check.
 
 ## Deployment

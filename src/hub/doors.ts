@@ -38,6 +38,8 @@ export interface OpenDoor {
   url: string;
   /** "arms.eurth.org" */
   host: string;
+  /** The tool's own mark, as an address for an <img>, if it has drawn one. Otherwise the page shows the plain yurt. */
+  mark?: string;
   /** For screen readers: "Door 4, open today: Cities. How big your cities should be". */
   aria: string;
 }
@@ -68,8 +70,9 @@ export interface Calendar {
  * The calendar at a moment: the moment the site is built.
  * @param tools every tool, as in tools.json
  * @param at the build's moment
+ * @param marks the marks a page may show at this moment, by tool id (marksAt() in marks.ts)
  */
-export function calendarAt(tools: readonly Tool[], at: Date): Calendar {
+export function calendarAt(tools: readonly Tool[], at: Date, marks: Readonly<Record<string, string>> = {}): Calendar {
   const behind = doorTools(tools);
   const first = behind[0];
   const last = behind[behind.length - 1];
@@ -95,6 +98,7 @@ export function calendarAt(tools: readonly Tool[], at: Date): Calendar {
       pitch: tool.pitch,
       url: tool.url,
       host: hostOf(tool),
+      ...(marks[tool.id] ? { mark: marks[tool.id] } : {}),
       aria: `Door ${tool.door}, ${label.toLowerCase()}: ${tool.name}. ${tool.pitch}`,
     };
   });

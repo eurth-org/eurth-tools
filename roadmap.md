@@ -14,7 +14,7 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 **Next: Phase 3** (below): the status page and the announcement, and then the calendar itself from 9 December.
 
-**28 November 2026:** Stijn asked for three improvements to how the calendar looks (a Christmas look, real little doors, and the tool's logo behind an open door). They are written up under Next, "The calendar's look", with what has to be settled first. Nothing of them is built yet.
+**28 November 2026:** the calendar has real little doors, the tool's own logo behind each open one, and a Christmas look for December (release 0.2.0, below). What is still open about them is under Next, "The calendar's look".
 
 - **Seen by eye, in headless Chrome** (15 November): the home page in both themes and at phone width, the advent, changelog and about pages, and the door caught mid-swing, all from a build for 13 December. Still worth a look by a person on a real phone, now on the live site.
 - **The `CLOUDFLARE_API_TOKEN` organisation secret** is set for eurth-org (Stijn, 15 November 2026).
@@ -52,30 +52,34 @@ Confirmed by Stijn on 14 November 2026.
 
 ### The calendar's look
 
-Asked by Stijn on 28 November 2026. Wanted for the reveal period, so it has to be on the site before door 1 opens on 10 December. Not built yet. Each item says what was asked, then what has to be settled before building.
+Built on 28 November 2026 (release 0.2.0, below). Still open:
 
-1. **A Christmas look for the reveal period.** The page doesn't feel like Christmas; during the reveal it should. Afterwards it becomes a regular "Worldbuilding tools" collection page.
-   - **When it shows** is decided when the site is built, like everything else (`calendar.season`), never by the visitor's clock. To settle: whether the look starts on 10 December or already in the days before, and whether it ends with the build for the 25th.
-   - **Colours.** The handbook allows only @eurth/style's tokens, flat, in two themes, with eurth-blue untouched and text at AAA. A Christmas palette is therefore either seasonal tokens added to @eurth/style (it already carries a seasonal yurt) or an exception Stijn gives the hub. To raise with Foundations.
-   - **Afterwards.** This replaces the earlier plan to keep "Advent 2026" on the home page all year: after the reveal the home page lists every tool as a plain collection. To settle: whether /advent/ stays as a record of the calendar, and what the sharing image shows then (today it is fifteen closed doors).
-   - The no-hints test keeps running over all seventeen builds, plus one for the regular page afterwards.
-2. **Doors that are doors.** Each door is an actual little door: a cartoon fantasy wooden door with a frame, a doorknob and a visible lock. A door that can be opened does open. A locked door jiggles and shows nothing. Pointing at a closed door shows the lock emoji; an open one shows the key, the golden one (🗝️).
-   - **The picture.** A real drawing, Stijn's own or a freely licensed one with its credit, not paths written by hand in code. It needs a closed and an open state and has to read in both themes. Every locked door wears the same picture, so no door hints at what it hides.
-   - **Emoji.** The handbook says no emoji in the interface, and an emoji looks different on every device. Either Stijn makes the calendar an exception, or the lock and key are drawn icons (Font Awesome has both; the key in gold). To settle before building.
-   - **Without a pointer.** Phones and keyboards have no hover, so the lock or key also shows on focus and on a tap. The words stay ("Opens 14 Dec", "Open", "Open today"): the state is never said by a picture alone.
-   - **Movement.** The opening replaces today's signature swing and is the same idea done properly. The jiggle and the opening take under half a second, and nothing moves for reduced motion.
-   - A locked door is still only its number and its date in the build. A jiggle gives nothing away.
-3. **Behind an open door: the tool's logo.** An open door shows the tool's own logo in the middle with its name underneath, and the whole door is one link to the tool.
-   - **Where the logos come from.** Every tool has a mark of its own (its favicon). The hub may hold the mark of an open door only. To settle: read each mark from the live tool's site when the hub is built, or have @eurth/style hand them over with the schedule; either way the build copies in only the marks whose doors are open.
-   - **The no-hints test needs a new check.** The scanner finds names, addresses and pitches, not pictures, so a logo for a closed door would slip past it. New: exactly as many marks in a build as there are open doors, none before its day, and no file named after a tool.
-   - **The pitch and the address.** Today an open door also shows both. With the logo and the name in view they move out of sight but stay in the link's accessible name, or sit under the name on wide screens. To settle.
-   - The whole door is already one link today; that stays. "Already live" can show the marks of Map, Newsroom, Governmint and Flagwright the same way.
+- **Fourteen tools have no logo of their own yet.** Their repositories still carry the plain yurt as `favicon.svg`, so the hub shows the yurt for them. Each build fetches the marks afresh (`tools/fetch-marks.mjs`), so a tool's logo appears here the night after it is drawn, with nothing to do in this repo. Worth a look on 9 December: `npm run marks` says how many tools have one.
+- **Stijn's choices to confirm or change,** each one line of code:
+  - The Christmas look is on for the whole of December 2026, by the build's clock, and the home page becomes a plain collection on 1 January 2027 (`src/hub/look.ts`).
+  - The lock and the key are emoji, as asked, and so an exception to the handbook's "no emoji in the interface". The key is the one that is golden on Apple devices (🔑); the old key (🗝️) is grey there. How either looks depends on the device (`src/components/Calendar.astro`).
+  - The pitch stays under an open door, and the address is in the link only.
+- **A look on a real phone,** and at the doors opening with motion on: the checks here were in headless Chrome and the in-app browser.
+- **The sharing image** still shows fifteen plain numbered doors, drawn before the wooden ones. Redrawing it with them is a small job (`tools/make-images.mjs`).
+- **For Foundations:** @eurth/style could hand each tool's mark over with the schedule, so the hub need not fetch them; and the emoji exception belongs in the handbook if it stays.
 
 ### Later
 
 - The calendar code takes a year, so a 2027 calendar is a new schedule and nothing else. (After the reveal the home page becomes a regular collection: see "The calendar's look".)
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
+
+## 28 November 2026: doors, logos and December (0.2.0)
+
+Three things Stijn asked for, live before door 1.
+
+- **Doors that are doors.** Each door of the calendar is a little wooden door in a stone arch: planks, iron bands, hinges and a ring to pull. A locked door wears a padlock, and trying it makes it rattle and say when it opens; it shows nothing. An open door stands open on its hinges. Pointing at a door, or reaching it by keyboard, shows a lock or a golden key. Today's door swings open the first time it is on screen in a visit; nothing moves for reduced motion. The words are all still there: "Opens 14 Dec", "Open", "Open today" and a ring.
+- **The pictures are real art:** Lorc's wooden door, padlock, snowflakes, pine and bell from game-icons.net (CC BY 3.0), fetched from Wikimedia Commons, coloured and put together by `tools/make-art.mjs`. The originals and a table of who made what are in `src/art/`; the footer credits them on every page that shows the doors.
+- **The tool's own logo behind an open door,** with its name underneath, and the whole door one link to the tool. "Already live" shows the logos too. A tool that hasn't drawn a logo yet shows the plain yurt.
+- **Where the logos come from:** each build fetches every tool's `favicon.svg` from its repository (the tool's site doesn't exist yet on the evening the hub is built for its door) into `src/data/marks/`, and a page gets only the marks of tools that have launched at the build's moment, as `data:` addresses in an `<img>`.
+- **No hints, for pictures too.** The scanner now knows each locked tool's logo by the shapes no permitted drawing shares, and looks for them in every file of every build, also inside `data:` addresses. New in the no-hints test: every build holds exactly one mark per open door and live tool. 399 tests.
+- **A Christmas look for December:** snow on every arch and step, snow falling behind the doors (never behind words, and lying still for reduced motion), a pine and a bell by the heading. On from 1 to 31 December 2026 by the build's clock. Only tokens in the page's own styles; the pictures carry their colours.
+- **After the reveal:** from 1 January 2027 the home page is a plain collection of every tool with its logo, and the calendar keeps its own page, "Advent 2026". A build for that day is part of the no-hints test.
 
 ## 16 November 2026: a second address
 

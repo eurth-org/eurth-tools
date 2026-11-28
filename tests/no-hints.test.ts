@@ -20,9 +20,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { midnightsBetween } from '../src/hub/clock.js';
 import { describeFinding, isTextFile, scanFiles, secretsAt, type Allowance, type BuiltFile } from '../src/hub/spoilers.js';
 import type { Tool } from '../src/hub/tools.js';
+import { KNOWN_MARKS } from './helpers.js';
 
 const TOOLS = everyTool() as Tool[];
 const DAYS = midnightsBetween('2026-12-09', '2026-12-25');
+/** Once the reveal is over: the home page is a plain collection of every tool. */
+const NEW_YEAR = '2027-01-01T00:00:00+01:00';
 const OUT = '.no-hints';
 const SKIP = process.env.NO_HINTS_DAYS === 'skip';
 
@@ -51,6 +54,10 @@ const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 
 const OPEN = /class="[^"]*\bdoor--open\b/g;
 const LOCKED = /class="[^"]*\bdoor--locked\b/g;
 const TODAY = /class="[^"]*\bdoor--today\b/g;
+/** A tool's mark on a page: its own, or the plain yurt when it hasn't drawn one. */
+const MARK = /<img\b[^>]*\bdata-mark\b/g;
+/** December's dress on the calendar (the class on the element, not its mention in the stylesheet). */
+const FESTIVE = /class="[^"]*\badvent--festive\b/g;
 const dayOf = (moment: string) => moment.slice(0, 10);
 const dirOf = (moment: string) => join(OUT, dayOf(moment));
 /** How many doors are due on a day: none on the 9th, one on the 10th, all fifteen from the 24th. */
@@ -58,7 +65,7 @@ const due = (moment: string) => Math.max(0, Math.min(15, Number(dayOf(moment).sl
 
 describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 December', () => {
   beforeAll(() => {
-    for (const moment of DAYS) buildFor(moment, dirOf(moment));
+    for (const moment of [...DAYS, NEW_YEAR]) buildFor(moment, dirOf(moment));
   }, 45 * 60_000);
 
   it('is seventeen builds', () => {
@@ -69,8 +76,31 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
   it.each(DAYS)('built for %s, no file gives a locked door away', (moment) => {
     const files = readBuild(dirOf(moment));
     expect(files.length).toBeGreaterThan(20);
-    const { findings } = scanFiles(files, secretsAt(TOOLS, new Date(moment)), ALLOW);
+    const { findings } = scanFiles(files, secretsAt(TOOLS, new Date(moment), 'tools', KNOWN_MARKS), ALLOW);
     expect(findings.map(describeFinding)).toEqual([]);
+  });
+
+  it.each(DAYS)('built for %s, there is a mark for each open door and each live tool, and no other', (moment) => {
+    // The home page shows an open door's tool twice: behind its door, and under "Already live".
+    expect(count(page(dirOf(moment), 'index.html'), MARK), 'index.html').toBe(4 + 2 * due(moment));
+    expect(count(page(dirOf(moment), 'advent/index.html'), MARK), 'advent/index.html').toBe(due(moment));
+  });
+
+  it('wears December on every one of these days: snow on the arches', () => {
+    for (const moment of DAYS) expect(count(page(dirOf(moment), 'index.html'), FESTIVE), dayOf(moment)).toBe(1);
+  });
+
+  it('in the new year the home page is a plain collection of every tool, and the calendar keeps its own page', () => {
+    const files = readBuild(dirOf(NEW_YEAR));
+    expect(scanFiles(files, secretsAt(TOOLS, new Date(NEW_YEAR), 'tools', KNOWN_MARKS), ALLOW).findings).toEqual([]);
+    const home = page(dirOf(NEW_YEAR), 'index.html');
+    expect(count(home, OPEN) + count(home, LOCKED)).toBe(0);
+    expect(count(home, /class="[^"]*\blive-card\b/g)).toBe(19);
+    expect(home).toContain('href="/advent/"');
+    expect(count(home, FESTIVE)).toBe(0);
+    const advent = page(dirOf(NEW_YEAR), 'advent/index.html');
+    expect(count(advent, OPEN)).toBe(15);
+    expect(count(advent, FESTIVE)).toBe(0);
   });
 
   it.each(DAYS)('built for %s, exactly the doors that are due are open', (moment) => {
@@ -98,7 +128,8 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
 
   it('after the 24th the calendar is "Advent 2026", with every door open and none marked', () => {
     const html = page(dirOf(DAYS[16] ?? ''), 'advent/index.html');
-    expect(html).toMatch(/<h1[^>]*>Advent 2026<\/h1>/);
+    // The heading's words, between December's trimmings.
+    expect(html.replace(/<img\b[^>]*>/g, '')).toMatch(/<h1[^>]*>\s*Advent 2026\s*<\/h1>/);
     expect(count(html, OPEN)).toBe(15);
     expect(count(html, TODAY)).toBe(0);
   });
@@ -129,7 +160,7 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
   it('every exception on the list is still needed', () => {
     const used = new Set<Allowance>();
     for (const moment of DAYS) {
-      const { unused } = scanFiles(readBuild(dirOf(moment)), secretsAt(TOOLS, new Date(moment)), ALLOW);
+      const { unused } = scanFiles(readBuild(dirOf(moment)), secretsAt(TOOLS, new Date(moment), 'tools', KNOWN_MARKS), ALLOW);
       for (const allowance of ALLOW) if (!unused.includes(allowance)) used.add(allowance);
     }
     expect(ALLOW.filter((allowance) => !used.has(allowance))).toEqual([]);
@@ -138,7 +169,7 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
 
 describe.skipIf(!existsSync(join('dist', 'index.html')))('no hints: the build in dist/', () => {
   it('gives nothing away at the moment it was built for', () => {
-    const { findings } = scanFiles(readBuild('dist'), secretsAt(TOOLS, buildTime()), ALLOW);
+    const { findings } = scanFiles(readBuild('dist'), secretsAt(TOOLS, buildTime(), 'tools', KNOWN_MARKS), ALLOW);
     expect(findings.map(describeFinding)).toEqual([]);
   });
 });

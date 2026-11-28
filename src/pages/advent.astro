@@ -2,6 +2,7 @@
 // The calendar on its own, for sharing. The same doors as the home page, from the same build.
 import Page from '@eurth/style/components/Page.astro';
 import { site } from '../../eurth.config.mjs';
+import ArtCredit from '../components/ArtCredit.astro';
 import Calendar from '../components/Calendar.astro';
 import Delight from '../components/Delight.astro';
 import { adventCopy } from '../content/copy.js';
@@ -13,7 +14,7 @@ const copy = adventCopy(hub.calendar);
 
 <Page site={site} title={copy.title} description={copy.description} ogAlt={copy.ogAlt} crumbs={[{ name: copy.heading, path: '/advent/' }]}>
   <div class="advent-page">
-    <Calendar calendar={hub.calendar} level={1} />
+    <Calendar calendar={hub.calendar} level={1} festive={hub.look.festive} />
 
     <section class="eu-prose">
       <h2>{copy.how.heading}</h2>
@@ -25,6 +26,7 @@ const copy = adventCopy(hub.calendar);
   </div>
 
   <Delight />
+  <ArtCredit slot="thanks" />
 </Page>
 
 <style>

@@ -8,9 +8,9 @@ import { midnightsBetween } from '../src/hub/clock.js';
 import { hubAt, type HubData } from '../src/hub/index.js';
 import type { SectionInfo } from '../src/hub/sections.js';
 import { describeFinding, scanFiles, secretsAt, type BuiltFile } from '../src/hub/spoilers.js';
-import { TOOLS } from './helpers.js';
+import { KNOWN_MARKS, MARKS, TOOLS } from './helpers.js';
 
-const DATA: HubData = { tools: TOOLS, releases: changelog.releases as Release[], sections: sections.sections as SectionInfo[] };
+const DATA: HubData = { tools: TOOLS, releases: changelog.releases as Release[], sections: sections.sections as SectionInfo[], marks: MARKS };
 
 /**
  * A rehearsal of the no-hints test, before there is a site to build: everything a build for a
@@ -39,7 +39,7 @@ describe('the hub, for every day from 9 to 25 December', () => {
 
   it.each(days)('built for %s gives nothing away', (day) => {
     const moment = new Date(day);
-    const { findings, unused } = scanFiles(rehearse(moment), secretsAt(TOOLS, moment));
+    const { findings, unused } = scanFiles(rehearse(moment), secretsAt(TOOLS, moment, 'tools', KNOWN_MARKS));
     expect(findings.map(describeFinding)).toEqual([]);
     expect(unused).toEqual([]);
   });

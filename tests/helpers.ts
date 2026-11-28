@@ -1,8 +1,30 @@
 import { everyTool } from '@eurth/style/build';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import type { MarkFiles } from '../src/hub/marks.js';
+import type { KnownMarks } from '../src/hub/spoilers.js';
 import type { Tool } from '../src/hub/tools.js';
 
 /** Every tool, as @eurth/style's tools.json has it: the list the site itself is built from. */
 export const TOOLS = everyTool() as Tool[];
+
+const marksDir = new URL('../src/data/marks/', import.meta.url);
+
+/** Every tool's own mark as it is in src/data/marks/, by tool id: also of tools whose doors are closed. */
+export const MARKS: MarkFiles = Object.fromEntries(
+  readdirSync(marksDir)
+    .filter((name) => name.endsWith('.svg'))
+    .map((name) => [name.replace(/\.svg$/, ''), readFileSync(new URL(name, marksDir), 'utf8')]),
+);
+
+const require = createRequire(import.meta.url);
+const asset = (name: string) => readFileSync(require.resolve(`@eurth/style/assets/${name}`), 'utf8');
+
+/** The marks, as the no-hints scanner wants them: every mark, and the drawings any build may carry (the yurt, the hub's own icon). */
+export const KNOWN_MARKS: KnownMarks = {
+  files: MARKS,
+  permitted: [asset('eurth-yurt.svg'), asset('eurth-yurt-circle.svg'), readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8')],
+};
 
 /** A moment from Brussels wall time in December 2026 (UTC+1): at(13, 9, 30) is 13 December, 09:30. */
 export function at(day: number, hour = 0, minute = 0, second = 0): Date {
