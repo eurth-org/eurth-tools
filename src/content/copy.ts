@@ -226,7 +226,7 @@ export const TOASTS = {
 
 /** Whose pictures the calendar's doors are made from, for the footer. */
 export const ART = {
-  text: "The calendar's doors, padlock, snowflakes, pine and bell are drawn from icons by Lorc, from",
+  text: "The calendar's doors, padlock and Christmas trimmings are drawn from icons by Lorc and Delapouite, from",
   source: { label: 'game-icons.net', href: 'https://game-icons.net' },
   licence: { label: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' },
 } as const;

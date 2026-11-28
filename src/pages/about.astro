@@ -4,6 +4,7 @@ import { githubLinksAllowed, ref } from '@eurth/style/build';
 import Page from '@eurth/style/components/Page.astro';
 import { site } from '../../eurth.config.mjs';
 import Delight from '../components/Delight.astro';
+import Season from '../components/Season.astro';
 import { aboutCopy, JOIN, segments } from '../content/copy.js';
 
 // Before 25 December 2026 no page links to GitHub; the build decides, not the visitor's clock.
@@ -11,6 +12,7 @@ const copy = aboutCopy({ github: githubLinksAllowed() });
 ---
 
 <Page site={site} title={copy.title} description={copy.description} crumbs={[{ name: 'About', path: '/about/' }]}>
+  <Season slot="head" />
   <article class="eu-prose">
     <h1>{copy.heading}</h1>
     <p class="eu-lead">{copy.intro}</p>

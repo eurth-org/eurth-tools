@@ -15,8 +15,9 @@ The site is rebuilt once a day, and each build contains only the doors that are 
 | What | Where |
 | --- | --- |
 | The calendar at a moment: locked doors, open doors, today's door | `src/hub/doors.ts` |
-| The tools' own logos: which a page may show, and what gives one away | `src/hub/marks.ts`, `src/data/marks/`, `tools/fetch-marks.mjs` |
+| The tools' own logos: which a page may show, and what gives one away | `src/hub/marks.ts`, `src/data/marks/`, `tools/fetch-marks.mjs`, `tools/plain-mark.mjs` |
 | December's look, and the plain collection after the reveal | `src/hub/look.ts` |
+| The red theme of December: the mark in each page's head, and the tokens it re-points | `src/components/Season.astro`, `src/styles/december.css` |
 | The doors' pictures, their originals and credits | `src/art/`, `tools/make-art.mjs` |
 | Days and midnights in Europe/Brussels | `src/hub/brussels.ts` |
 | The nightly run's plan: build for midnight and wait, or build for now | `src/hub/clock.ts` |

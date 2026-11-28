@@ -5,6 +5,7 @@ import { ref } from '@eurth/style/build';
 import Page from '@eurth/style/components/Page.astro';
 import { site } from '../../eurth.config.mjs';
 import Delight from '../components/Delight.astro';
+import Season from '../components/Season.astro';
 import { CHANGELOG } from '../content/copy.js';
 import { hubNow } from '../hub/now.js';
 
@@ -12,6 +13,7 @@ const hub = hubNow();
 ---
 
 <Page site={site} title={CHANGELOG.title} description={CHANGELOG.description} crumbs={[{ name: CHANGELOG.heading, path: '/changelog/' }]}>
+  <Season slot="head" />
   <div class="eu-stack">
     <header class="eu-stack intro">
       <h1>{CHANGELOG.heading}</h1>

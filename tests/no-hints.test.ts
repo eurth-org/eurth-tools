@@ -58,6 +58,9 @@ const TODAY = /class="[^"]*\bdoor--today\b/g;
 const MARK = /<img\b[^>]*\bdata-mark\b/g;
 /** December's dress on the calendar (the class on the element, not its mention in the stylesheet). */
 const FESTIVE = /class="[^"]*\badvent--festive\b/g;
+/** December's mark in a page's head, which turns the whole page red (not its mention in the stylesheet). */
+const SEASON = /<meta name="eurth-season" content="december"\s*\/?>/g;
+const PAGES = ['index.html', 'advent/index.html', 'about/index.html', 'changelog/index.html', '404.html'];
 const dayOf = (moment: string) => moment.slice(0, 10);
 const dirOf = (moment: string) => join(OUT, dayOf(moment));
 /** How many doors are due on a day: none on the 9th, one on the 10th, all fifteen from the 24th. */
@@ -86,8 +89,12 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
     expect(count(page(dirOf(moment), 'advent/index.html'), MARK), 'advent/index.html').toBe(due(moment));
   });
 
-  it('wears December on every one of these days: snow on the arches', () => {
-    for (const moment of DAYS) expect(count(page(dirOf(moment), 'index.html'), FESTIVE), dayOf(moment)).toBe(1);
+  it('wears December on every one of these days: the red card, and the red theme on every page', () => {
+    for (const moment of DAYS) {
+      expect(count(page(dirOf(moment), 'index.html'), FESTIVE), dayOf(moment)).toBe(1);
+      expect(count(page(dirOf(moment), 'advent/index.html'), FESTIVE), dayOf(moment)).toBe(1);
+      for (const path of PAGES) expect(count(page(dirOf(moment), path), SEASON), `${dayOf(moment)} ${path}`).toBe(1);
+    }
   });
 
   it('in the new year the home page is a plain collection of every tool, and the calendar keeps its own page', () => {
@@ -101,6 +108,7 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
     const advent = page(dirOf(NEW_YEAR), 'advent/index.html');
     expect(count(advent, OPEN)).toBe(15);
     expect(count(advent, FESTIVE)).toBe(0);
+    for (const path of PAGES) expect(count(page(dirOf(NEW_YEAR), path), SEASON), path).toBe(0);
   });
 
   it.each(DAYS)('built for %s, exactly the doors that are due are open', (moment) => {

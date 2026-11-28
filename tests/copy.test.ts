@@ -12,8 +12,11 @@ function everyWord(moment: Date): string {
   const calendar = calendarAt(TOOLS, moment);
   const live = liveTools(TOOLS, moment);
   const card = liveTool(TOOLS, moment, 'card');
+  // The site's own llms.txt is written for the build's moment (EURTH_BUILD_TIME, which the nightly
+  // run sets before it runs these tests), so it is left out here and asked for the day in hand
+  // below: otherwise a build for the 10th would fail the check for the 9th.
   const said: unknown[] = [
-    SITE,
+    { ...SITE, llms: undefined },
     JOIN,
     homeCopy(calendar),
     homeCopy(calendar, { collection: true }),

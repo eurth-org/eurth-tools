@@ -2,8 +2,8 @@
 //
 // The originals are Lorc's and Delapouite's icons from game-icons.net (CC BY 3.0), fetched from
 // Wikimedia Commons: one black shape each. This colours them, puts the door in a stone arch and
-// hangs the padlock on it. Nothing figurative is drawn here: the arch, the step and the snow are
-// plain shapes. Who made what is in src/art/CREDITS.md, and the footer credits them.
+// hangs the padlock on it, and dresses the pine as a Christmas tree. Nothing figurative is drawn
+// here: the arch, the step, the snow, the baubles and the string of lights are plain shapes. Who made what is in src/art/CREDITS.md, and the footer credits them.
 //
 //   node tools/make-art.mjs
 //
@@ -30,7 +30,7 @@ const C = {
   stoneLight: '#b3b5b4', // cat-silver
   snow: '#ffffff', // paper
   snowShade: '#cfe6f3',
-  green: '#1f7a3a',
+  tree: '#3ab54a', // cat-green: light enough to stand out from the red ground
   red: '#ed4245', // festive-red
   blue: '#2698d4', // eurth-blue
 };
@@ -137,13 +137,86 @@ write('door-arch.svg', arch({ snow: false }));
 write('door-arch-snow.svg', arch({ snow: true }));
 
 // ---------------------------------------------------------------------------------------------
-// December's trimmings: each icon in one or two flat colours.
+// December's trimmings. The calendar stands on a deep red ground then, so everything here is in
+// colours that show on red by their lightness, not only their hue: white, gold and a light green.
 // ---------------------------------------------------------------------------------------------
 const plain = (name, fill) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="${fill}" d="${pathOf(name)}"/></svg>`;
-write('snowflake-a.svg', plain('snowflake-1', C.snowShade));
-write('snowflake-b.svg', plain('snowflake-2', C.snowShade));
-write('pine.svg', plain('pine-tree', C.green));
+write('snowflake-a.svg', plain('snowflake-1', C.snow));
+write('snowflake-b.svg', plain('snowflake-2', C.snow));
 write('bell.svg', plain('ringing-bell', C.gold));
+
+// A Christmas tree: Lorc's pine, which has gaps cut between its boughs. A white shape behind it
+// fills those gaps, which reads as snow lying on the boughs. Delapouite's star stands on top, and
+// a few plain discs hang as baubles. In the 512 square of the pine.
+const SNOW_BEHIND = 'M249 60L312 124 334 184 327 218 368 264 340 290 386 334 364 352 398 410 200 400 190 340 232 200 236 120z';
+const BAUBLES = [
+  [236, 168, C.gold],
+  [298, 262, C.red],
+  [214, 300, C.gold],
+  [372, 318, C.gold],
+  [268, 372, C.red],
+  [186, 392, C.red],
+  [404, 402, C.gold],
+];
+const treeBody = ({ baubles = BAUBLES } = {}) =>
+  `<path fill="${C.snow}" d="${SNOW_BEHIND}"/>
+  <path fill="${C.tree}" d="${pathOf('pine-tree')}"/>
+  ${baubles.map(([x, y, fill]) => `<circle cx="${x}" cy="${y}" r="15" fill="${fill}" stroke="${C.snow}" stroke-width="5"/>`).join('')}
+  <g transform="translate(193 -42) scale(.22)"><path fill="${C.gold}" stroke="${C.snow}" stroke-width="18" stroke-linejoin="round" d="${pathOf('polar-star')}"/></g>`;
+write('tree.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 -50 360 550">${treeBody()}</svg>`);
+
+// An advent candle: Lorc's, its flame in gold and the candle itself in white.
+write(
+  'candle.svg',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 10 280 420">
+    <defs><clipPath id="flame"><rect x="0" y="0" width="512" height="272"/></clipPath><clipPath id="wax"><rect x="0" y="272" width="512" height="250"/></clipPath></defs>
+    <path fill="${C.gold}" clip-path="url(#flame)" d="${pathOf('candle-light')}"/>
+    <path fill="${C.snow}" clip-path="url(#wax)" d="${pathOf('candle-light')}"/>
+  </svg>`,
+);
+
+// The foot of the calendar: a row of Christmas trees in the snow, with presents under them and a
+// snowman. One tile, made to repeat sideways: the snow starts and ends at the same height.
+const TILE = { w: 760, h: 230, ground: 196 };
+const place = (x, size, body) => `<g transform="translate(${x - 300 * size} ${TILE.ground - 478 * size}) scale(${size})">${body}</g>`;
+const present = (x, size, fill) =>
+  `<g transform="translate(${x - 256 * size} ${TILE.ground + 4 - 471 * size}) scale(${size})"><path fill="${C.snow}" d="M100 196h312v280H100z"/><path fill="${fill}" stroke="${C.snow}" stroke-width="14" stroke-linejoin="round" paint-order="stroke" d="${pathOf('present')}"/></g>`;
+const snowman = (x, size) => `<g transform="translate(${x - 256 * size} ${TILE.ground - 478 * size}) scale(${size})"><path fill="${C.snow}" d="${pathOf('snowman')}"/></g>`;
+const DRIFT = `M0 ${TILE.ground}c40-14 80-14 120-4 50 12 90 10 140-2 46-11 84-8 126 2 44 10 92 8 134-4 40-11 82-10 120 0 42 11 80 12 120 8V${TILE.h}H0z`;
+const DRIFT_SHADE = `M0 ${TILE.ground - 7}c40-14 80-14 120-4 50 12 90 10 140-2 46-11 84-8 126 2 44 10 92 8 134-4 40-11 82-10 120 0 42 11 80 12 120 8V${TILE.h}H0z`;
+write(
+  'treeline.svg',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TILE.w} ${TILE.h}">
+    ${place(96, 0.3, treeBody())}
+    ${place(330, 0.22, treeBody({ baubles: BAUBLES.filter((_, i) => i % 2) }))}
+    ${place(452, 0.36, treeBody())}
+    ${place(676, 0.26, treeBody({ baubles: BAUBLES.filter((_, i) => i % 2 === 0) }))}
+    ${snowman(228, 0.2)}
+    <path fill="${C.snowShade}" d="${DRIFT_SHADE}"/>
+    <path fill="${C.snow}" d="${DRIFT}"/>
+    ${present(160, 0.085, C.gold)}
+    ${present(524, 0.1, C.tree)}
+    ${present(566, 0.07, C.gold)}
+  </svg>`,
+);
+
+// A string of lights along the calendar's head: a wire that dips between its hooks, and bulbs in
+// gold, white and green (plain shapes). One tile, made to repeat sideways.
+const BULBS = [C.gold, C.snow, C.tree];
+const wireY = (x) => 6 + 22 * Math.sin((Math.PI * (x % 120)) / 120); // dips 22 between hooks 120 apart
+const bulbs = [20, 60, 100, 140, 180, 220, 260, 300, 340]
+  .map((x, i) => {
+    const y = wireY(x);
+    return `<rect x="${x - 3}" y="${(y - 1).toFixed(1)}" width="6" height="7" fill="${C.stoneLight}"/><ellipse cx="${x}" cy="${(y + 14).toFixed(1)}" rx="7" ry="9.5" fill="${BULBS[i % 3]}"/>`;
+  })
+  .join('');
+write(
+  'lights.svg',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 56">
+    <path fill="none" stroke="${C.stoneLight}" stroke-width="2.5" d="M0 6Q60 50 120 6T240 6T360 6"/>
+    ${bulbs}
+  </svg>`,
+);
 
 // Where the leaf and the opening sit inside the arch's picture, as percentages for the CSS.
 const VB = { x: 20, y: -60, w: 483, h: 588 };

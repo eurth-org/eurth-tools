@@ -14,6 +14,7 @@
 //   node tools/fetch-marks.mjs
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { everyTool } from '@eurth/style/build';
+import { isPlainYurt, shared } from './plain-mark.mjs';
 
 /** Where each tool's code lives, when its repository isn't eurth-<id>. */
 const REPOS = { gov: 'eurth-government', cal: 'eurth-calendar', prompt: 'eurth-prompts' };
@@ -21,27 +22,13 @@ const MAX_BYTES = 40_000;
 const dir = new URL('../src/data/marks/', import.meta.url);
 mkdirSync(dir, { recursive: true });
 
-/** The plain yurt on its disc: Eurth's own mark, which a tool carries until it has drawn its own. */
-const plain = squash(readFileSync(new URL('../node_modules/@eurth/style/src/assets/eurth-yurt-circle.svg', import.meta.url), 'utf8'));
 
 function squash(svg) {
   return svg.replace(/\s+/g, '').replace(/["']/g, '"').toLowerCase();
 }
 
-/** The numbers of a path, in order: the same path shares them however it is written (commas or spaces, relative or not is another matter). */
-function numbers(d) {
-  return (d.match(/-?\d*\.?\d+/g) ?? []).map((n) => Number(n).toFixed(1)).join(',');
-}
-
-const paths = (svg) => [...svg.matchAll(/\sd="([^"]+)"/g)].map((match) => numbers(match[1]));
-const yurt = new Set(paths(readFileSync(new URL('../node_modules/@eurth/style/src/assets/eurth-yurt-circle.svg', import.meta.url), 'utf8')));
-
-/** Whether a drawing is only the yurt on one plain ground (a disc, a square): Eurth's own mark, not the tool's. */
-function isPlain(svg) {
-  const drawn = paths(svg);
-  const others = (svg.match(/<(circle|rect|ellipse|polygon|polyline|line|text|image|use)\b/g) ?? []).length;
-  return drawn.length > 0 && drawn.every((d) => yurt.has(d)) && others <= 1;
-}
+/** The plain yurt on its disc: Eurth's own mark, which a tool carries until it has drawn its own. */
+const yurt = readFileSync(new URL('../node_modules/@eurth/style/src/assets/eurth-yurt-circle.svg', import.meta.url), 'utf8');
 
 function sound(svg) {
   if (svg.length > MAX_BYTES) return 'it is too big';
@@ -67,7 +54,7 @@ const results = await Promise.all(
         const svg = (await fetchText(place)).trim();
         const wrong = sound(svg);
         if (wrong) return { tool, note: `skipped: ${wrong}` };
-        if (squash(svg) === plain || isPlain(svg)) return { tool, plain: true };
+        if (squash(svg) === squash(yurt) || isPlainYurt(svg, yurt)) return { tool, plain: true };
         return { tool, svg };
       } catch {
         // Try the next place.
@@ -76,6 +63,15 @@ const results = await Promise.all(
     return { tool, note: 'not found' };
   }),
 );
+
+// A drawing that two tools carry is nobody's own mark: a placeholder from a shared template.
+// Treat it as the plain yurt, or the day one of them opened it would show the other's "mark".
+const twice = shared(results.filter((result) => result.svg).map((result) => ({ id: result.tool.id, svg: result.svg })));
+for (const result of results) {
+  if (!twice.has(result.tool.id)) continue;
+  delete result.svg;
+  result.plain = true;
+}
 
 let own = 0;
 let kept = 0;

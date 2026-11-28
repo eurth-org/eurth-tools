@@ -1,0 +1,13 @@
+---
+// The season's mark in a page's head: <Season slot="head" /> inside Page, on every page.
+//
+// In December (by the build's clock, never the visitor's) it prints one meta element, and
+// src/styles/december.css turns the hub red wherever it finds that element. It is in the head so
+// the red is there from the first paint. The rest of the year it prints nothing.
+import '../styles/december.css';
+import { hubNow } from '../hub/now.js';
+
+const { look } = hubNow();
+---
+
+{look.festive && <meta name="eurth-season" content="december" />}

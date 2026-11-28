@@ -15,8 +15,15 @@
 // asked for them here (28 November 2026). They are decoration only, hidden from screen readers;
 // the words say the same.
 //
-// The pictures are made by tools/make-art.mjs from Lorc's icons (src/art/CREDITS.md). Where the
-// leaf and the doorway sit inside the arch (the percentages below) comes from that script.
+// In December (by the build's clock) the calendar is a Christmas card: a deep red ground, white
+// snow falling, a string of lights along its head, and a row of Christmas trees in the snow at
+// its foot. Stijn asked for the red (28 November 2026). The red is a token like every other
+// colour here: the section is a frame in the light theme, whose danger-text is the deep red
+// that white text reaches 8:1 on, so the card looks the same in both themes.
+//
+// The pictures are made by tools/make-art.mjs from Lorc's and Delapouite's icons
+// (src/art/CREDITS.md). Where the leaf and the doorway sit inside the arch (the percentages
+// below) comes from that script.
 import { ref } from '@eurth/style/build';
 import Fa from '@eurth/style/components/Fa.astro';
 import yurt from '@eurth/style/assets/eurth-yurt-circle.svg?url';
@@ -27,7 +34,8 @@ import arch from '../art/door-arch.svg?url';
 import bell from '../art/bell.svg?url';
 import leafLocked from '../art/door-leaf-locked.svg?url';
 import leaf from '../art/door-leaf.svg?url';
-import pine from '../art/pine.svg?url';
+import candle from '../art/candle.svg?url';
+import tree from '../art/tree.svg?url';
 import flakeA from '../art/snowflake-a.svg?url';
 import flakeB from '../art/snowflake-b.svg?url';
 import { calendarCopy } from '../content/copy.js';
@@ -44,36 +52,35 @@ const { calendar, level = 2, festive = false } = Astro.props;
 const copy = calendarCopy(calendar);
 const Heading = `h${level}` as 'h1' | 'h2';
 const frame = festive ? archSnow : arch;
-// Where each snowflake falls: across, how big, how slow, how late. Fixed, so every build is the same.
-const flakes = [
-  [4, 3, 13, 0],
-  [13, 2, 17, 6],
-  [22, 4, 11, 3],
-  [31, 2, 19, 9],
-  [42, 3, 14, 1],
-  [53, 2, 16, 7],
-  [61, 4, 12, 4],
-  [70, 2, 18, 10],
-  [79, 3, 15, 2],
-  [88, 2, 13, 8],
-  [95, 3, 17, 5],
-] as const;
+// The snow: where each flake falls (across, in %), how big, how slow, how late, and where it
+// rests when nothing may move (down, in %). Worked out from its number, so every build is the same.
+const flakes = Array.from({ length: 30 }, (_, i) => ({
+  left: (i * 37 + 5) % 97,
+  size: 2 + ((i * 7) % 4),
+  seconds: 14 + ((i * 5) % 11),
+  delay: (i * 13) % 17,
+  rest: 6 + ((i * 29) % 88),
+}));
 ---
 
-<section class:list={['advent', 'eu-stack', festive && 'advent--festive']} aria-labelledby="advent-heading">
+<section class:list={['advent', 'eu-stack', festive && 'advent--festive']} aria-labelledby="advent-heading" data-theme={festive ? 'light' : undefined}>
   {
     festive && (
       <div class="snowfall" aria-hidden="true">
-        {flakes.map(([left, size, seconds, delay], i) => (
-          <img src={i % 2 ? flakeB : flakeA} alt="" style={`left:${left}%;width:calc(var(--space-2) * ${size});animation-duration:${seconds}s;animation-delay:-${delay}s`} />
+        {flakes.map((flake, i) => (
+          <span style={`left:${flake.left}%;width:calc(var(--space-1) * ${flake.size});--fall:${flake.seconds}s;--late:-${flake.delay}s;--rest:${flake.rest}`}>
+            <img src={i % 2 ? flakeB : flakeA} alt="" />
+          </span>
         ))}
       </div>
     )
   }
+  {festive && <div class="lights" aria-hidden="true" />}
   <header class="advent-head">
     <Heading id="advent-heading">
-      {festive && <img class="trim" src={pine} alt="" />}
+      {festive && <img class="trim trim--tree" src={tree} alt="" />}
       {copy.heading}
+      {festive && <img class="trim" src={candle} alt="" />}
       {festive && <img class="trim" src={bell} alt="" />}
     </Heading>
     <p class="eu-muted">{copy.strap}</p>
@@ -150,6 +157,7 @@ const flakes = [
       )
     }
   </ol>
+  {festive && <div class="treeline" aria-hidden="true" />}
 </section>
 
 <style>
@@ -157,16 +165,26 @@ const flakes = [
     position: relative;
   }
 
-  /* December: the calendar sits on a raised ground, with snow drifting down behind the doors. */
+  /* December: a Christmas card. The section is a frame in the light theme (data-theme), and
+     takes that theme's danger-text, a deep red, as its ground: white on it is 8.2:1 and
+     parchment 7.6:1, so every word keeps AAA. Nothing here is a colour of its own. */
   .advent--festive {
-    /* The strip at the foot is where the snow lies when nothing may move. */
-    padding: var(--space-6) var(--space-4) var(--space-12);
+    --surface-raised: var(--danger-text);
+    --ink: var(--paper);
+    --ink-muted: var(--parchment);
+    /* "Open today": white with the red word on it (8.2:1). */
+    --selected: var(--paper);
+    --on-selected: var(--danger-text);
+    --focus-ring: var(--paper);
+    /* Room at the head for the string of lights, and at the foot for the trees in the snow. */
+    padding: calc(var(--space-16) + var(--space-3)) var(--space-4) calc(var(--space-16) * 2.5 + var(--space-4));
     border-radius: var(--radius-md);
     background: var(--surface-raised);
+    color: var(--ink);
     overflow: hidden;
   }
 
-  .advent--festive > :not(.snowfall) {
+  .advent--festive > :not(.snowfall, .lights, .treeline) {
     position: relative;
   }
 
@@ -178,8 +196,44 @@ const flakes = [
     background: var(--surface-raised);
   }
 
-  .advent--festive .door:hover .door-caption {
+  /* On the red, a door that is pointed at gets a white ring (the usual pale fill would leave its
+     white words with nothing to stand on), and today's ring is gold: 3.6:1 on the red. */
+  .advent--festive .door:hover {
+    border-color: var(--paper);
     background: none;
+  }
+
+  .advent--festive .door--today {
+    border-color: var(--cat-amber);
+  }
+
+  /* Through an open door the room is lit: paper, with the name in charcoal. */
+  .advent--festive .door-inside {
+    color: var(--charcoal);
+  }
+
+  .advent--festive .advent-status {
+    color: var(--ink-muted);
+  }
+
+  .lights,
+  .treeline {
+    position: absolute;
+    right: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .lights {
+    top: 0;
+    height: calc(var(--space-12) + var(--space-2));
+    background: url('../art/lights.svg') repeat-x center top / auto 100%;
+  }
+
+  .treeline {
+    bottom: 0;
+    height: calc(var(--space-16) * 2.5);
+    background: url('../art/treeline.svg') repeat-x center bottom / auto 100%;
   }
 
   .snowfall {
@@ -188,27 +242,60 @@ const flakes = [
     pointer-events: none;
   }
 
+  /* A flake rides at the foot of a strip as tall as the calendar; the strip slides down its own
+     height, so the flake falls from the head to the foot however tall the calendar stands. */
+  .snowfall span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transform: translateY(calc(var(--rest) * -1%));
+  }
+
   .snowfall img {
     position: absolute;
-    top: calc(var(--space-12) * -1);
+    bottom: 0;
+    left: 0;
+    width: 100%;
     height: auto;
     aspect-ratio: 1;
-    animation: snow-fall linear infinite;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .snowfall span {
+      animation: snow-fall calc(var(--fall) * var(--far, 1)) linear var(--late) infinite;
+    }
+
+    .snowfall img {
+      animation: snow-turn calc(var(--fall) * 1.5) linear infinite;
+    }
   }
 
   @keyframes snow-fall {
     from {
-      transform: translateY(0) rotate(0);
+      transform: translateY(-100%);
     }
     to {
-      transform: translateY(calc(var(--space-16) * 30)) rotate(200deg);
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes snow-turn {
+    to {
+      transform: rotate(1turn);
     }
   }
 
   .trim {
-    width: 1em;
-    height: 1em;
-    vertical-align: -0.12em;
+    width: auto;
+    height: 1.15em;
+    margin-inline-start: 0.2em;
+    vertical-align: -0.18em;
+  }
+
+  .trim--tree {
+    height: 1.5em;
+    margin-inline: 0 0.2em;
+    vertical-align: -0.3em;
   }
 
   .advent-head {
@@ -246,11 +333,20 @@ const flakes = [
     .doors {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
+    /* A taller calendar: the snow has further to fall, so it takes longer. */
+    .advent--festive {
+      --far: 1.5;
+    }
   }
 
   @media (max-width: 520px) {
     .doors {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .advent--festive {
+      --far: 2.2;
     }
   }
 
@@ -308,15 +404,16 @@ const flakes = [
 
   .door-inside {
     position: absolute;
-    top: 12.59%;
-    left: 14.91%;
+    /* A hair wider than the opening and tucked under the stone, so no ground shows between. */
+    top: 12.09%;
+    left: 14.41%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--space-1);
-    width: 70.19%;
-    height: 82.65%;
+    width: 71.19%;
+    height: 83.65%;
     /* The leaf stands open on the right: keep clear of it. */
     padding: 22% 20% var(--space-2) var(--space-1);
     border-radius: 50% 50% 0 0 / 31.28% 31.28% 0 0;
@@ -495,7 +592,8 @@ const flakes = [
     }
   }
 
-  /* Motion switched off for the visit, or on the device: nothing moves, and the snow lies still. */
+  /* Motion switched off for the visit, or on the device: nothing moves, and the snow hangs still
+     where it is. */
   :global(html[data-motion='still']) .door-leaf,
   :global(html[data-motion='still']) .door-sign {
     transition: none;
@@ -506,17 +604,8 @@ const flakes = [
     transform: rotateY(74deg);
   }
 
+  :global(html[data-motion='still']) .snowfall span,
   :global(html[data-motion='still']) .snowfall img {
-    top: auto;
-    bottom: var(--space-2);
     animation: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .snowfall img {
-      top: auto;
-      bottom: var(--space-2);
-      animation: none;
-    }
   }
 </style>

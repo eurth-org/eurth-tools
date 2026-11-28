@@ -1,0 +1,19 @@
+/* December on the hub: the brand's blue gives way to Christmas red, as the yurt's own disc does
+   that month. Stijn asked for it (28 November 2026); it is the one time the bars aren't blue.
+
+   It applies only to a page that carries the December mark in its head, which Season.astro
+   prints when the site is built in December: decided by the build's clock, like the doors.
+
+   Every value is a token:
+   - cat-red for the bars, the main buttons and the scroll line. White on it is 6.1:1, and every
+     label on those is 19px bold (large text, 4.5:1 for AAA).
+   - danger-text for links, the focus ring and whatever is chosen: 7:1 or more on surface and
+     surface-raised in both themes. What is chosen carries the ground's colour as its label
+     (8.2:1 light, 8.7:1 dark), and still a tick or a word as well. */
+:root:has(meta[name='eurth-season'][content='december']) {
+  --accent-fill: var(--cat-red);
+  --on-accent-small: var(--paper);
+  --accent-text: var(--danger-text);
+  --selected: var(--danger-text);
+  --on-selected: var(--surface);
+}

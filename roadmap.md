@@ -16,6 +16,8 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 **28 November 2026:** the calendar has real little doors, the tool's own logo behind each open one, and a Christmas look for December (release 0.2.0, below). What is still open about them is under Next, "The calendar's look".
 
+**28 November 2026, later the same day:** December is red (release 0.3.0, below). Stijn asked for more Christmas: a red theme, snow, Christmas trees and an advent feeling. Nothing of it shows before a build made on 1 December; `EURTH_BUILD_TIME=2026-12-13T12:00:00+01:00 npm run build` shows it now. The choices made on the way are under Next, "The calendar's look".
+
 - **Seen by eye, in headless Chrome** (15 November): the home page in both themes and at phone width, the advent, changelog and about pages, and the door caught mid-swing, all from a build for 13 December. Still worth a look by a person on a real phone, now on the live site.
 - **The `CLOUDFLARE_API_TOKEN` organisation secret** is set for eurth-org (Stijn, 15 November 2026).
 - **Done on 16 November:** worldbuilding.eurth.org redirects to the hub, and the sitemap is in Search Console (domain property eurth.org; read with "Success"). Open: the status page ([eurth-org/eurth-status#10](https://github.com/eurth-org/eurth-status/pull/10) adds the hub as `TLS006` and waits to be merged) and the Patreon post; the forum and Discord announcements are scheduled for 9 December (Phase 3).
@@ -52,7 +54,16 @@ Confirmed by Stijn on 14 November 2026.
 
 ### The calendar's look
 
-Built on 28 November 2026 (release 0.2.0, below). Still open:
+Built on 28 November 2026 (releases 0.2.0 and 0.3.0, below). Still open:
+
+- **The red December, for Stijn to confirm or change:**
+  - The blue bars, main buttons and links of the hub are red through December. The handbook says eurth-blue never changes; Stijn asked for a red theme here, and December is when the yurt's own disc is red too. It is the hub only: the other tools stay blue. If the whole suite should go red in December, that belongs in @eurth/style (five token overrides, in `src/styles/december.css`).
+  - The calendar's card is the same deep red in both themes, like a printed card, with white words on it (8.2:1).
+  - Links are the same red as error text in December (`danger-text`, the only red that reaches 7:1 as text). An error always carries a word or an icon as well, so nothing rests on the colour.
+  - What is chosen ("Open today", a pressed switch) is red with the ground's colour as its label, not the brand's blue and white.
+  - Pointing at a door on the red card draws a white ring around it; the usual pale fill would leave white words with nothing to stand on.
+- **The header's yurt turns red by the visitor's clock** (the suite's seasonal yurt), the red theme by the build's. Both mean December, so they agree except around midnight on 1 December and 1 January.
+- **The browser's own bar** (the theme colour on a phone) stays white or Night: the shell sets it, and it never was the blue of the bars.
 
 - **Fourteen tools have no logo of their own yet.** Their repositories still carry the plain yurt as `favicon.svg`, so the hub shows the yurt for them. Each build fetches the marks afresh (`tools/fetch-marks.mjs`), so a tool's logo appears here the night after it is drawn, with nothing to do in this repo. Worth a look on 9 December: `npm run marks` says how many tools have one.
 - **Stijn's choices to confirm or change,** each one line of code:
@@ -61,13 +72,29 @@ Built on 28 November 2026 (release 0.2.0, below). Still open:
   - The pitch stays under an open door, and the address is in the link only.
 - **A look on a real phone,** and at the doors opening with motion on: the checks here were in headless Chrome and the in-app browser.
 - **The sharing image** still shows fifteen plain numbered doors, drawn before the wooden ones. Redrawing it with them is a small job (`tools/make-images.mjs`).
-- **For Foundations:** @eurth/style could hand each tool's mark over with the schedule, so the hub need not fetch them; and the emoji exception belongs in the handbook if it stays.
+- **For Foundations:** @eurth/style could hand each tool's mark over with the schedule, so the hub need not fetch them; the emoji exception belongs in the handbook if it stays; and so does the red December, with a red that is a text ground in its own right (the card borrows the light theme's `danger-text`, and `festive-red` is too light for words).
 
 ### Later
 
 - The calendar code takes a year, so a 2027 calendar is a new schedule and nothing else. (After the reveal the home page becomes a regular collection: see "The calendar's look".)
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
+
+## 28 November 2026: a red December (0.3.0)
+
+More Christmas, as Stijn asked: a red theme for the reveal, with snow, Christmas trees and an advent feeling. All of it is on for builds made in December 2026 and gone again on 1 January.
+
+- **The hub turns red.** The bars at the head and foot of every page, the main buttons, the scroll line, links and the focus ring are Christmas red through December, on all five pages. A page built in December carries one mark in its head (`src/components/Season.astro`), and `src/styles/december.css` re-points five tokens wherever that mark is: decided by the build's clock, there from the first paint, and nothing to switch off afterwards.
+- **The calendar is a Christmas card:** a deep red ground with white words, the same in both themes. White snow falls behind the doors, from head to foot however tall the calendar stands (thirty flakes; they hang still for reduced motion, and never pass behind words).
+- **A string of lights** along the card's head, in gold, white and green.
+- **Christmas trees in the snow** along its foot: Lorc's pine with snow on its boughs, baubles and Delapouite's star on top, in four sizes, with presents under them and a snowman. A tree, a candle and a bell stand by the heading.
+- **Today's door** has a gold ring on the red, and "Open today" is the red word on white. Through an open door the room is lit: white, with the tool's logo and name.
+- **Still only tokens.** The red theme sets tokens to other tokens and writes no colour of its own; the card takes the light theme's `danger-text` as its ground by being a frame in that theme. `tests/december.test.ts` holds every pair to the handbook's contrast in both themes (white on the card 8.2:1, the bars' 19px labels 6.1:1) and checks that neither stylesheet writes a colour. Colours that must be told apart on the red differ in lightness: the trees are a light green, 3:1 against the ground.
+- **New pictures, all real art:** Delapouite's star and present and Lorc's snowman and candle join the set (game-icons.net, CC BY 3.0, from Wikimedia Commons). The footer's credit names both artists; `src/art/CREDITS.md` has the table.
+- **Checked on builds for December:** the dated builds of the no-hints test now also hold the red card on both calendar pages and the mark on every page, and none in January; axe (both themes), the smoke test and Lighthouse were run on a build for 13 December, and the whole test suite as the nightly run would run it on the 10th, 13th and 25th.
+- **Two things that would have stopped a midnight deploy, found on the way and fixed:**
+  - `tests/copy.test.ts` read the site's llms.txt at the build's moment and then checked it against every day from the 9th. The nightly run sets the build's moment before it tests, so from the evening of 9 December the check for the 9th would have failed and door 1 would not have opened. The test now asks for each day's own llms.txt.
+  - A tool's repository now carries the plain yurt minified, and the hub took it for that tool's own logo because the file is spelled differently. Had a second tool done the same, the day the first opened the no-hints test would have found the second's "logo" on the page. `tools/plain-mark.mjs` now compares drawings by their corners, not their spelling, and treats a drawing that two tools share as the plain yurt (`tests/plain-mark.test.ts`). 423 tests.
 
 ## 28 November 2026: doors, logos and December (0.2.0)
 

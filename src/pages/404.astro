@@ -2,10 +2,12 @@
 import Page from '@eurth/style/components/Page.astro';
 import { site } from '../../eurth.config.mjs';
 import Delight from '../components/Delight.astro';
+import Season from '../components/Season.astro';
 import { NOT_FOUND } from '../content/copy.js';
 ---
 
 <Page site={site} title={NOT_FOUND.title} description={NOT_FOUND.text} noindex>
+  <Season slot="head" />
   <div class="eu-prose">
     <h1>{NOT_FOUND.heading}</h1>
     <p class="eu-lead">{NOT_FOUND.text}</p>
