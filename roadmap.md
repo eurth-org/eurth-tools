@@ -54,7 +54,7 @@ Confirmed by Stijn on 14 November 2026.
 
 ### The calendar's look
 
-Built on 28 November 2026 (releases 0.2.0 and 0.3.0, below). Still open:
+Built on 28 November 2026 (releases 0.2.0 to 0.3.1, below). Still open:
 
 - **The red December, for Stijn to confirm or change:**
   - The blue bars, main buttons and links of the hub are red through December. The handbook says eurth-blue never changes; Stijn asked for a red theme here, and December is when the yurt's own disc is red too. It is the hub only: the other tools stay blue. If the whole suite should go red in December, that belongs in @eurth/style (five token overrides, in `src/styles/december.css`).
@@ -68,7 +68,7 @@ Built on 28 November 2026 (releases 0.2.0 and 0.3.0, below). Still open:
 - **Fourteen tools have no logo of their own yet.** Their repositories still carry the plain yurt as `favicon.svg`, so the hub shows the yurt for them. Each build fetches the marks afresh (`tools/fetch-marks.mjs`), so a tool's logo appears here the night after it is drawn, with nothing to do in this repo. Worth a look on 9 December: `npm run marks` says how many tools have one.
 - **Stijn's choices to confirm or change,** each one line of code:
   - The Christmas look is on for the whole of December 2026, by the build's clock, and the home page becomes a plain collection on 1 January 2027 (`src/hub/look.ts`).
-  - The lock and the key are emoji, as asked, and so an exception to the handbook's "no emoji in the interface". The key is the one that is golden on Apple devices (🔑); the old key (🗝️) is grey there. How either looks depends on the device (`src/components/Calendar.astro`).
+  - The lock and the key are emoji, as asked, and so an exception to the handbook's "no emoji in the interface". Over a door the mouse pointer itself turns into them (0.3.1); the keyboard and touch screens get them as a badge on the door. The key is the one that is golden on Apple devices (🔑); the old key (🗝️) is grey there. How either looks depends on the device (`src/components/Calendar.astro`).
   - The pitch stays under an open door, and the address is in the link only.
 - **A look on a real phone,** and at the doors opening with motion on: the checks here were in headless Chrome and the in-app browser.
 - **The sharing image** still shows fifteen plain numbered doors, drawn before the wooden ones. Redrawing it with them is a small job (`tools/make-images.mjs`).
@@ -79,6 +79,12 @@ Built on 28 November 2026 (releases 0.2.0 and 0.3.0, below). Still open:
 - The calendar code takes a year, so a 2027 calendar is a new schedule and nothing else. (After the reveal the home page becomes a regular collection: see "The calendar's look".)
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
+
+## 28 November 2026: the pointer is the key (0.3.1)
+
+- **Over a door the mouse pointer turns into the emoji itself,** as Stijn asked: the golden key 🔑 over a door that opens, the lock 🔒 over one that doesn't. Each is a 32-pixel picture of the emoji in the device's own emoji font, with its middle as the point; a browser that can't use it keeps the usual hand.
+- **The badge on the door stays for where there is no pointer:** when a door is reached by keyboard, or a locked one is tried on a touch screen. Pointing with a mouse no longer shows it, so there is never a second lock beside the pointer.
+- **Checked** in the in-app browser (Chromium): both pictures load and draw inside their 32 pixels, the key in gold. Not seen in Safari or Firefox; a screenshot can't show a pointer, so a look by hand is worth it.
 
 ## 28 November 2026: a red December (0.3.0)
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DELIGHT_MS, isShortcut, isTyping, shouldSwing, wordListener, type Arrival } from '../src/hub/delight.js';
 
@@ -94,5 +95,28 @@ describe('the door\'s swing', () => {
 
   it('is over in under half a second', () => {
     expect(DELIGHT_MS).toBeLessThan(500);
+  });
+});
+
+describe('the pointer over a door', () => {
+  const css = readFileSync('src/components/Calendar.astro', 'utf8');
+  const cursorOf = (selector: string) => new RegExp(`\\.${selector} \\{\\s*cursor: url\\("data:image/svg\\+xml,([^"]+)"\\) 16 16, pointer;`).exec(css)?.[1];
+
+  it('is the key over a door that opens and the lock over one that does not, with the hand to fall back on', () => {
+    expect(decodeURIComponent(cursorOf('door--open') ?? '')).toContain('>🔑</text>');
+    expect(decodeURIComponent(cursorOf('door--locked') ?? '')).toContain('>🔒</text>');
+  });
+
+  it('is a small picture a browser will take: 32 pixels square, and nothing in its address left to break the stylesheet', () => {
+    for (const selector of ['door--open', 'door--locked']) {
+      const address = cursorOf(selector) ?? '';
+      expect(address, selector).toMatch(/^[\w%.~-]+$/);
+      expect(decodeURIComponent(address), selector).toContain('width="32" height="32"');
+    }
+  });
+
+  it('leaves the badge to the keyboard and to touch: pointing alone no longer shows it', () => {
+    expect(css).not.toMatch(/\.door:hover \.door-sign/);
+    expect(css).toMatch(/\.door:focus-visible \.door-sign,\s*\.door--tried \.door-sign \{\s*opacity: 1;/);
   });
 });

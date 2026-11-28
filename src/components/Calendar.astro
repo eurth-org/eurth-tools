@@ -1,11 +1,12 @@
 ---
 // The advent calendar: fifteen little wooden doors in stone arches.
 //
-// A locked door is shut, with a padlock on its ring, its number and the day it opens. Pointing at
-// it (or moving to it with the keyboard) shows a lock; trying it makes it rattle, and it shows
-// nothing. An open door stands open: the tool's own mark in the doorway with its name underneath,
-// and the whole door is one link to the tool. Pointing at it shows a golden key. Today's door has
-// a ring and the words "Open today" (never a picture or a colour alone).
+// A locked door is shut, with a padlock on its ring, its number and the day it opens. Over it the
+// mouse pointer turns into a lock; trying it makes it rattle, and it shows nothing. An open door
+// stands open: the tool's own mark in the doorway with its name underneath, and the whole door is
+// one link to the tool. Over it the pointer turns into a golden key. Where there is no pointer
+// (the keyboard, a touch screen) the same lock or key shows as a badge on the door. Today's door
+// has a ring and the words "Open today" (never a picture or a colour alone).
 //
 // No hints: this prints only what doors.ts hands over, and a LockedDoor has no name or mark to
 // print. Every locked door wears the same picture. Which doors are open was decided when the
@@ -377,6 +378,17 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
     background: var(--hover);
   }
 
+  /* The pointer itself turns into the key over a door that opens, and into the lock over one
+     that doesn't: the emoji as a small picture, drawn by the device's own emoji font, with its
+     middle as the point. A browser that can't use it keeps the usual hand. */
+  .door--open {
+    cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ctext%20x%3D%2216%22%20y%3D%2225%22%20font-size%3D%2225%22%20text-anchor%3D%22middle%22%20font-family%3D%22Apple%20Color%20Emoji%2CSegoe%20UI%20Emoji%2CNoto%20Color%20Emoji%2Csans-serif%22%3E%F0%9F%94%91%3C%2Ftext%3E%3C%2Fsvg%3E") 16 16, pointer;
+  }
+
+  .door--locked {
+    cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ctext%20x%3D%2216%22%20y%3D%2225%22%20font-size%3D%2225%22%20text-anchor%3D%22middle%22%20font-family%3D%22Apple%20Color%20Emoji%2CSegoe%20UI%20Emoji%2CNoto%20Color%20Emoji%2Csans-serif%22%3E%F0%9F%94%92%3C%2Ftext%3E%3C%2Fsvg%3E") 16 16, pointer;
+  }
+
   /* Today's door: a ring as well as the words. */
   .door--today {
     border-color: var(--accent-text);
@@ -454,7 +466,8 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
     transform: rotateY(74deg);
   }
 
-  /* The lock or the key: shown when the door is pointed at, reached by keyboard, or tried. */
+  /* The lock or the key as a badge on the door, for where there is no mouse pointer to carry it:
+     when the door is reached by keyboard, or tried on a touch screen. */
   .door-sign {
     position: absolute;
     top: 36%;
@@ -484,10 +497,16 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
     font-size: 1.25rem;
   }
 
-  .door:hover .door-sign,
   .door:focus-visible .door-sign,
   .door--tried .door-sign {
     opacity: 1;
+  }
+
+  /* Under a mouse the pointer is the lock already: no second one on the door when it is tried. */
+  @media (hover: hover) and (pointer: fine) {
+    .door--tried:hover:not(:focus-visible) .door-sign {
+      opacity: 0;
+    }
   }
 
   .door-caption {
