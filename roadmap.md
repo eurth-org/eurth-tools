@@ -16,7 +16,7 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 **28 November 2026:** the calendar has real little doors, the tool's own logo behind each open one, and a Christmas look for December (release 0.2.0, below). What is still open about them is under Next, "The calendar's look".
 
-**28 November 2026, later the same day:** December is red (release 0.3.0, below). Stijn asked for more Christmas: a red theme, snow, Christmas trees and an advent feeling. Nothing of it shows before a build made on 1 December; `EURTH_BUILD_TIME=2026-12-13T12:00:00+01:00 npm run build` shows it now. The choices made on the way are under Next, "The calendar's look".
+**28 November 2026, later the same day:** December is red (release 0.3.0, below). Stijn asked for more Christmas: a red theme, snow, Christmas trees and an advent feeling. It has been on the live site since that evening (0.3.2 moved its start from 1 December to 28 November); `EURTH_BUILD_TIME=2026-12-13T12:00:00+01:00 npm run build` shows it with doors open. The choices made on the way are under Next, "The calendar's look".
 
 - **Seen by eye, in headless Chrome** (15 November): the home page in both themes and at phone width, the advent, changelog and about pages, and the door caught mid-swing, all from a build for 13 December. Still worth a look by a person on a real phone, now on the live site.
 - **The `CLOUDFLARE_API_TOKEN` organisation secret** is set for eurth-org (Stijn, 15 November 2026).
@@ -54,7 +54,7 @@ Confirmed by Stijn on 14 November 2026.
 
 ### The calendar's look
 
-Built on 28 November 2026 (releases 0.2.0 to 0.3.1, below). Still open:
+Built on 28 November 2026 (releases 0.2.0 to 0.3.2, below). Still open:
 
 - **The red December, for Stijn to confirm or change:**
   - The blue bars, main buttons and links of the hub are red through December. The handbook says eurth-blue never changes; Stijn asked for a red theme here, and December is when the yurt's own disc is red too. It is the hub only: the other tools stay blue. If the whole suite should go red in December, that belongs in @eurth/style (five token overrides, in `src/styles/december.css`).
@@ -67,7 +67,7 @@ Built on 28 November 2026 (releases 0.2.0 to 0.3.1, below). Still open:
 
 - **Three tools have no logo of their own yet** (late on 28 November; it was fourteen that afternoon, and eleven were drawn during the evening). Their repositories still carry the plain yurt as `favicon.svg`, so the hub shows the yurt for them. Each build fetches the marks afresh (`tools/fetch-marks.mjs`), so a tool's logo appears here the night after it is drawn, with nothing to do in this repo; the copies in `src/data/marks/` are only what a build falls back on when a fetch fails. Worth a look on 9 December: `npm run marks` says how many tools have one.
 - **Stijn's choices to confirm or change,** each one line of code:
-  - The Christmas look is on for the whole of December 2026, by the build's clock, and the home page becomes a plain collection on 1 January 2027 (`src/hub/look.ts`).
+  - The Christmas look is on from 28 November to 31 December 2026, by the build's clock, and the home page becomes a plain collection on 1 January 2027 (`src/hub/look.ts`).
   - The lock and the key are emoji, as asked, and so an exception to the handbook's "no emoji in the interface". Over a door the mouse pointer itself turns into them (0.3.1); the keyboard and touch screens get them as a badge on the door. The key is the one that is golden on Apple devices (🔑); the old key (🗝️) is grey there. How either looks depends on the device (`src/components/Calendar.astro`).
   - The pitch stays under an open door, and the address is in the link only.
 - **A look on a real phone,** and at the doors opening with motion on: the checks here were in headless Chrome and the in-app browser.
@@ -79,6 +79,10 @@ Built on 28 November 2026 (releases 0.2.0 to 0.3.1, below). Still open:
 - The calendar code takes a year, so a 2027 calendar is a new schedule and nothing else. (After the reveal the home page becomes a regular collection: see "The calendar's look".)
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
+
+## 28 November 2026: Christmas from today (0.3.2)
+
+- **The Christmas look is on from 28 November,** not 1 December: Stijn wanted to see it on the site. It still runs to 31 December, by the build's clock (`FESTIVE_FROM` in `src/hub/look.ts`). The header's yurt keeps to December itself: that is the suite's own, by the visitor's clock.
 
 ## 28 November 2026: the pointer is the key (0.3.1)
 

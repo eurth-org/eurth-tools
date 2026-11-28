@@ -122,8 +122,11 @@ describe('the hub with the real marks', () => {
 });
 
 describe('how the hub is dressed', () => {
-  it('wears December from the 1st to the 31st of the calendar\'s year, by Brussels time', () => {
-    expect(lookAt(2026, new Date('2026-11-30T23:59:59+01:00'))).toEqual({ festive: false, collection: false });
+  it('wears Christmas from 28 November to 31 December of the calendar\'s year, by Brussels time', () => {
+    expect(lookAt(2026, new Date('2026-11-27T23:59:59+01:00'))).toEqual({ festive: false, collection: false });
+    expect(lookAt(2026, new Date('2026-11-28T00:00:00+01:00'))).toEqual({ festive: true, collection: false });
+    expect(lookAt(2026, new Date('2026-11-30T23:59:59+01:00'))).toEqual({ festive: true, collection: false });
+    expect(lookAt(2026, new Date('2026-10-28T12:00:00+01:00'))).toEqual({ festive: false, collection: false });
     expect(lookAt(2026, new Date('2026-12-01T00:00:00+01:00'))).toEqual({ festive: true, collection: false });
     expect(lookAt(2026, at(13))).toEqual({ festive: true, collection: false });
     expect(lookAt(2026, new Date('2026-12-31T23:59:59+01:00'))).toEqual({ festive: true, collection: false });

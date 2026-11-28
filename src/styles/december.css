@@ -2,7 +2,8 @@
    that month. Stijn asked for it (28 November 2026); it is the one time the bars aren't blue.
 
    It applies only to a page that carries the December mark in its head, which Season.astro
-   prints when the site is built in December: decided by the build's clock, like the doors.
+   prints while the Christmas look is on (28 November to 31 December, src/hub/look.ts): decided
+   by the build's clock, like the doors.
 
    Every value is a token:
    - cat-red for the bars, the main buttons and the scroll line. White on it is 6.1:1, and every
