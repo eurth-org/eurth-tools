@@ -55,6 +55,18 @@ describe.each([
   });
 });
 
+describe('nothing shifts when the pictures arrive', () => {
+  it('every picture in the calendar says its size, or is laid out by its box', () => {
+    const source = readFileSync('src/components/Calendar.astro', 'utf8');
+    const markup = source.slice(source.indexOf('<section'), source.indexOf('<style>'));
+    const images = markup.match(/<img\b[^>]*>/g) ?? [];
+    expect(images.length).toBeGreaterThan(5);
+    // Pictures that fill a box the stylesheet sizes (the arch, the leaf, a snowflake) need no size of their own.
+    const boxed = /class="door-arch"|src=\{leaf\}|src=\{leafLocked\}|flakeA/;
+    for (const image of images) if (!boxed.test(image)) expect(image, image).toMatch(/\bwidth="\d+" height="\d+"/);
+  });
+});
+
 describe('only tokens', () => {
   const COLOUR = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/i;
   const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');

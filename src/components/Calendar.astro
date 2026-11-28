@@ -79,10 +79,10 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
   {festive && <div class="lights" aria-hidden="true" />}
   <header class="advent-head">
     <Heading id="advent-heading">
-      {festive && <img class="trim trim--tree" src={tree} alt="" />}
+      {festive && <img class="trim trim--tree" src={tree} alt="" width="360" height="550" />}
       {copy.heading}
-      {festive && <img class="trim" src={candle} alt="" />}
-      {festive && <img class="trim" src={bell} alt="" />}
+      {festive && <img class="trim trim--candle" src={candle} alt="" width="280" height="420" />}
+      {festive && <img class="trim trim--bell" src={bell} alt="" width="512" height="512" />}
     </Heading>
     <p class="eu-muted">{copy.strap}</p>
   </header>
@@ -286,6 +286,8 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
     }
   }
 
+  /* Each trimming says how wide it is for its height (here and on the element), so its place in
+     the heading is kept before the picture has loaded and nothing shifts when it arrives. */
   .trim {
     width: auto;
     height: 1.15em;
@@ -296,7 +298,16 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
   .trim--tree {
     height: 1.5em;
     margin-inline: 0 0.2em;
+    aspect-ratio: 360 / 550;
     vertical-align: -0.3em;
+  }
+
+  .trim--candle {
+    aspect-ratio: 280 / 420;
+  }
+
+  .trim--bell {
+    aspect-ratio: 1;
   }
 
   .advent-head {

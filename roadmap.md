@@ -85,6 +85,8 @@ Built on 28 and 29 November 2026 (releases 0.2.0 to 0.4.0, below). Still open:
 - **Where it shows:** in the header in place of the yurt, as the favicon, on the home-screen icons and on the sharing image (which still shows the fifteen numbered doors). All made from one file, `src/art/mark.svg`: `npm run art`, then `npm run images`.
 - **The handbook says** the plain yurt belongs to Eurth itself and to pages that are no tool's, the hub among them; this is Stijn's change to that, for the hub. The header's seasonal yurt no longer shows here: the shell leaves a tool's own mark alone.
 
+- **Fixed with it (0.4.1):** the tree, candle and bell beside the calendar's heading had no size of their own, so on a slow machine the heading re-wrapped when they loaded and the whole calendar moved down (Lighthouse in CI measured a layout shift of 0.33 on /advent/, and stopped the 0.4.0 deploy). Each now carries its width and height.
+
 ## 28 November 2026: Christmas from today (0.3.2)
 
 - **The Christmas look is on from 28 November,** not 1 December: Stijn wanted to see it on the site. It still runs to 31 December, by the build's clock (`FESTIVE_FROM` in `src/hub/look.ts`). The header's yurt keeps to December itself: that is the suite's own, by the visitor's clock.
