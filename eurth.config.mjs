@@ -23,6 +23,13 @@ export const site = defineSite({
   title: 'Free worldbuilding tools by Eurth: flags, governments, maps and more',
   description: 'Free worldbuilding tools from the Eurth community: a flag maker, a government builder, a world map and more. In your browser, with no account, no ads and nothing tracked.',
   tagline: 'Free worldbuilding tools',
+  // What the hub is, for the About window on every page. No hints: it names no tool, and no
+  // sentence begins with a word a door might hide (see src/content/copy.ts). The hub listens
+  // for no shortcuts of its own, so there is no `keys`.
+  about: [
+    "This is the front door to Eurth's worldbuilding tools: every one that is live is listed here, with a line on what it does and a link to it. The changelog keeps every release, newest first. Load your nation's profile file on the home page to see which sections you have filled.",
+    "The advent calendar of 2026 has a door for each day from 10 to 24 December, with a new tool behind each. A door opens at midnight in Brussels on its day. Before that it is a number and a date, and rattling it won't help.",
+  ],
   pages: [
     { href: '/', label: 'All tools' },
     { href: '/advent/', label: 'Advent' },

@@ -135,7 +135,8 @@ describe('the calendar during advent', () => {
     const calendar = calendarAt(TOOLS, moment);
     expect(calendar.open).toBe(Math.max(0, Math.min(15, day - 9)));
     const secrets = secretsAt(TOOLS, moment);
-    expect(secrets).toHaveLength(15 - calendar.open);
+    // A tool that launches without a door is as secret until its day, so count the doors alone.
+    expect(secrets.filter((secret) => secret.ref.startsWith('door '))).toHaveLength(15 - calendar.open);
     expect(findSpoilers(everythingIn(calendar), secrets, { kinds: ['address', 'pitch', 'name', 'id'] }).map(describeFinding)).toEqual([]);
   });
 });

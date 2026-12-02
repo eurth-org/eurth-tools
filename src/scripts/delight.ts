@@ -1,6 +1,6 @@
 // Runs in the browser, on every page. Nothing here knows about any tool: the door it swings is
 // whichever one the build marked as today's, and a locked door is a number and a date.
-import { calm, toast } from '@eurth/style';
+import { calm, shortcutsOn, toast } from '@eurth/style';
 import yurt from '@eurth/style/assets/eurth-yurt-circle.svg?url';
 import { TOASTS } from '../content/copy.js';
 import { DELIGHT_MS, isShortcut, isTyping, shouldSwing, wordListener } from '../hub/delight.js';
@@ -47,9 +47,12 @@ for (const locked of document.querySelectorAll<HTMLElement>('[data-locked]')) {
   });
 }
 
-// Easter egg: type "yurt" anywhere (but not into a field) and a little yurt is pitched.
+// Easter egg: type "yurt" anywhere (but not into a field) and a little yurt is pitched. Its
+// letters are keys pressed on their own, so it keeps quiet once single-key shortcuts are
+// switched off in About, as someone using speech input may (WCAG 2.1.4).
 const heard = wordListener('yurt');
 addEventListener('keydown', (event) => {
+  if (!shortcutsOn()) return;
   if (isShortcut(event) || isTyping(event.target as HTMLElement | null)) return;
   if (!heard(event.key)) return;
   document.querySelector('.egg-yurt')?.remove();
