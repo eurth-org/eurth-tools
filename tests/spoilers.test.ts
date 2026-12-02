@@ -3,24 +3,28 @@ import { decode, describeFinding, findPathSpoilers, findSpoilers, isTextFile, sc
 import { at, TOOLS } from './helpers.js';
 
 const BEFORE = secretsAt(TOOLS, at(9));
+/** The secrets that are behind a door of the calendar. A tool may also launch without one, and is as secret until its day. */
+const behindDoors = (secrets: Secret[]) => secrets.filter((s) => s.ref.startsWith('door '));
 const secret = (id: string): Secret[] => BEFORE.filter((s) => s.id === id);
 const kindsFound = (text: string, secrets: Secret[] = BEFORE, kinds?: Parameters<typeof findSpoilers>[2]) => findSpoilers(text, secrets, kinds).map((f) => `${f.kind} ${f.ref}`);
 
 describe('what is secret', () => {
   it('on 9 December is all fifteen doors, and never the hub itself', () => {
-    expect(BEFORE.map((s) => s.ref)).toEqual(Array.from({ length: 15 }, (_, i) => `door ${i + 1}`));
+    expect(behindDoors(BEFORE).map((s) => s.ref)).toEqual(Array.from({ length: 15 }, (_, i) => `door ${i + 1}`));
     expect(BEFORE.some((s) => s.id === 'tools')).toBe(false);
+    // Every tool that hasn't launched is a secret, with a door or without.
+    expect(BEFORE.map((s) => s.id)).toEqual(TOOLS.filter((tool) => tool.id !== 'tools' && new Date(tool.launch) > at(9)).map((tool) => tool.id));
   });
 
-  it('shrinks by one door a day and is empty from the 24th', () => {
+  it('shrinks by one door a day and has no door left from the 24th', () => {
     expect(secretsAt(TOOLS, at(10)).map((s) => s.ref)[0]).toBe('door 2');
-    expect(secretsAt(TOOLS, at(23))).toHaveLength(1);
-    expect(secretsAt(TOOLS, at(24))).toEqual([]);
+    expect(behindDoors(secretsAt(TOOLS, at(23)))).toHaveLength(1);
+    expect(behindDoors(secretsAt(TOOLS, at(24)))).toEqual([]);
   });
 
   it('before the hub launches still lets the hub name itself, and hides a tool without a door by its place', () => {
     const november = secretsAt(TOOLS, new Date('2026-11-14T12:00:00+01:00'));
-    expect(november).toHaveLength(15);
+    expect(behindDoors(november)).toHaveLength(15);
     const early = secretsAt(TOOLS, new Date('2026-11-01T12:00:00+01:00'), 'gov');
     expect(early.map((s) => s.ref)).toContain('entry 4');
     expect(early.map((s) => s.ref)).toContain('entry 5');

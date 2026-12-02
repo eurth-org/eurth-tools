@@ -75,9 +75,19 @@ Built on 28 and 29 November 2026 (releases 0.2.0 to 0.5.0, below). Still open:
 
 ### Later
 
+- **Two Abouts in the blue bar, for Stijn to decide** (2 December 2026): the hub's own page "About" (/about/, who makes the tools and why) now sits beside the suite's About pill, which opens the window. Rename the page's link, or leave it.
 - The calendar code takes a year, so a 2027 calendar is a new schedule and nothing else. (After the reveal the home page becomes a regular collection: see "The calendar's look".)
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
+
+## 2 December 2026: About, in the hub's own words
+
+@eurth/style 1.15 gives every page an About window: the About pill in the blue bar, the "?" button on the name's line and the ? key open it. The window is the package's; the hub says what it is.
+
+- **What the hub is, in two paragraphs** (`about` in `eurth.config.mjs`): the list of live tools, the changelog and the profile file in the first, the advent calendar in the second. Until now the search description stood in. It names no tool, like every other word on the site.
+- **No shortcuts of its own,** so the window lists only the suite's two (? and Esc).
+- **The "yurt" easter egg keeps quiet once single-key shortcuts are switched off** in About (`shortcutsOn()`), because its letters are keys pressed on their own. It isn't listed in the window: a listed easter egg is no easter egg.
+- **@eurth/style 1.13.0 to 1.15.1,** as the nightly run would have brought it. Its `tools.json` now holds a tool that launches after advent, without a door. The hub already kept it out of every build until its day; tests in three files counted "fifteen secrets" and "nineteen live tools", and now count the doors alone and take the live tools from the list.
 
 ## 29 November 2026: simpler doors (0.5.0)
 

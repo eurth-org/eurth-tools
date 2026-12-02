@@ -102,7 +102,8 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
     expect(scanFiles(files, secretsAt(TOOLS, new Date(NEW_YEAR), 'tools', KNOWN_MARKS), ALLOW).findings).toEqual([]);
     const home = page(dirOf(NEW_YEAR), 'index.html');
     expect(count(home, OPEN) + count(home, LOCKED)).toBe(0);
-    expect(count(home, /class="[^"]*\blive-card\b/g)).toBe(19);
+    // Every tool that has launched by then, but for the hub itself: the four before advent, the fifteen behind doors and any since.
+    expect(count(home, /class="[^"]*\blive-card\b/g)).toBe(TOOLS.filter((tool) => tool.kind !== 'hub' && new Date(tool.launch) <= new Date(NEW_YEAR)).length);
     expect(home).toContain('href="/advent/"');
     expect(count(home, FESTIVE)).toBe(0);
     const advent = page(dirOf(NEW_YEAR), 'advent/index.html');
