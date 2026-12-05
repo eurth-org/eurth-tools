@@ -41,6 +41,7 @@ Confirmed by Stijn on 14 November 2026.
 
 ## Next
 
+- **Advent holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `advent.yml` is now scheduled every half hour from 11:07 to 22:37 UTC on 8 to 24 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run advent.yml -f rehearsal=+4`, which deploys nothing.
 ### Phase 3: launch
 
 - **The status page:** merge [eurth-org/eurth-status#10](https://github.com/eurth-org/eurth-status/pull/10), which deploys it, and look at status.eurth.org afterwards.

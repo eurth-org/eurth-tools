@@ -25,7 +25,7 @@ The advent calendar
 - A locked door shows only its number and date ("Opens 14 Dec"). An open door shows the tool's name, pitch and address and links to it; today's door is marked with a ring and the words "Open today".
 - No cheating, no hints: the site is rebuilt once a day, and each build contains only the doors that are open, decided by the build server's clock, never the visitor's. A locked door is in the build only as its number and date: no names, addresses or descriptions in any HTML, script, JSON, sitemap, Open Graph image or comment.
 - The schedule (dates, names, pitches, addresses) is a data file in the repo. The repo is public on trust, with the handbook's please-don't-spoil note; the site is what stays secret.
-- The daily rebuild is a scheduled workflow from 9 to 24 December: it starts at 22:30 UTC, builds the next day's site, waits until 00:00 Brussels time and deploys. It also runs by hand as a fallback.
+- The daily rebuild is a scheduled workflow from 9 to 24 December: it is scheduled every half hour from 11:07 to 22:37 UTC (GitHub starts scheduled runs hours late; the first to arrive holds the door), builds the next day's site, waits until 00:00 Brussels time and deploys. It also runs by hand as a fallback.
 - The whole hub stays static assets, so visits cost no Worker requests on the Free plan. Set short cache headers so the new day shows promptly.
 - Test it: build the site for every date from 9 to 25 December and check that nothing from a locked door appears in any file.
 - After 24 December all doors stay open, and the calendar can be shown as "Advent 2026" all year.

@@ -72,10 +72,10 @@ npm run art       # remake the doors' pictures from the originals in src/art/ori
 
 The hub is static files served by a Cloudflare Worker with no script (`wrangler.jsonc`), on tools.eurth.org. It has been live since 15 November 2026, the date in `LAUNCH_AT` and in @eurth/style's `tools.json`.
 
-- **Advent** (`.github/workflows/advent.yml`) runs at 22:30 UTC on 8 to 24 December: it builds the site as it will be at midnight in Brussels, checks and tests that build, waits for 00:00 and deploys. A run that changes nothing deploys nothing.
+- **Advent** (`.github/workflows/advent.yml`) is scheduled every half hour from 11:07 to 22:37 UTC on 8 to 24 December, because GitHub starts scheduled runs hours late: the first run to arrive holds the door, and forty minutes before midnight it builds the site as it will be at midnight in Brussels, checks and tests that build, waits for 00:00 and deploys. A run that changes nothing deploys nothing.
 - **Nightly** (`nightly.yml`) runs at 23:10 UTC every day: it updates @eurth/style within version 1, builds for the moment it runs, and deploys if the site differs from what is live.
 - **CI** (`ci.yml`) checks every push; a green push to `main` is deployed, built for the moment it runs.
-- **By hand:** if Advent hasn't started by 22:45 UTC, start it from the Actions tab. If midnight has already passed, start Nightly instead.
+- **By hand:** nothing is needed. Starting Advent from the Actions tab any time in the last twelve hours before midnight does the same as a scheduled run. If midnight has already passed, start Nightly instead.
 - **worldbuilding.eurth.org** is a second Worker, `eurth-worldbuilding`, that holds one redirect rule and no script (`redirect/`). No workflow deploys it, because it never changes: `npx wrangler deploy --config redirect/wrangler.jsonc`.
 - Deploying needs the organisation's `CLOUDFLARE_API_TOKEN` secret. Without it a run builds, warns and deploys nothing.
 
