@@ -80,6 +80,10 @@ Built on 28 and 29 November 2026 (releases 0.2.0 to 0.5.0, below). Still open:
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
 
+## 5 December 2026: Seal is live
+
+- **Seal opened today** (seal.eurth.org), with no door, on Stijn's word; `tools.json` in `@eurth/style` 1.15.3 says so. Its `seal` line is last in `src/data/sections.json`, as in the profile; its mark is in `src/data/marks/`; its first release is in the changelog. The tests now count five tools live without a door, not four, and the frozen Calderwyn shows Seal as still to do.
+
 ## 2 December 2026: About, in the hub's own words
 
 @eurth/style 1.15 gives every page an About window: the About pill in the blue bar, the "?" button on the name's line and the ? key open it. The window is the package's; the hub says what it is.

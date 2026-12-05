@@ -20,7 +20,7 @@ describe('the changelog file', () => {
   });
 
   it('covers every tool that is live today', () => {
-    expect([...new Set(RELEASES.map((release) => release.tool))].sort()).toEqual(['flag', 'gov', 'map', 'news']);
+    expect([...new Set(RELEASES.map((release) => release.tool))].sort()).toEqual(['flag', 'gov', 'map', 'news', 'seal']);
   });
 
   it('names no locked tool, so nothing is held back when the hub opens', () => {
@@ -101,7 +101,7 @@ describe('the changelog on a given day', () => {
 
   it('puts the newest day first and keeps the file\'s order within a day', () => {
     const shown = changelogAt(extra, TOOLS, at(25)).shown;
-    expect(shown.slice(0, 7).map((release) => release.title)).toEqual(['Regencies', 'Dynasty opens', 'Flags for your arms', 'A waving preview', 'Outlines as a setting', 'Arms is ready', 'Flagwright opens as a preview']);
+    expect(shown.slice(0, 8).map((release) => release.title)).toEqual(['Regencies', 'Dynasty opens', 'Flags for your arms', 'A waving preview', 'Outlines as a setting', 'Seal opens', 'Arms is ready', 'Flagwright opens as a preview']);
     expect(shown[shown.length - 1]?.title).toBe('The map opens');
     const days = shown.map((release) => release.date);
     expect(days).toEqual([...days].sort().reverse());

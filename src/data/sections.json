@@ -16,6 +16,7 @@
     { "section": "rank", "label": "Ranks", "tool": "rank" },
     { "section": "cities", "label": "Cities", "tool": "cities" },
     { "section": "anthem", "label": "Anthem", "tool": "anthem" },
-    { "section": "wiki", "label": "Wiki page", "tool": "wiki" }
+    { "section": "wiki", "label": "Wiki page", "tool": "wiki" },
+    { "section": "seal", "label": "Seal", "tool": "seal" }
   ]
 }

@@ -21,14 +21,14 @@ describe('already live', () => {
   });
 
   it('never lists the hub itself', () => {
-    expect(liveTools(TOOLS, at(9)).map((tool) => tool.id)).toEqual(['map', 'news', 'gov', 'flag']);
+    expect(liveTools(TOOLS, at(9)).map((tool) => tool.id)).toEqual(['map', 'news', 'gov', 'flag', 'seal']);
     expect(liveTools(TOOLS, at(25)).some((tool) => tool.id === 'tools')).toBe(false);
   });
 
   it('gains each advent tool the day its door opens', () => {
-    expect(liveTools(TOOLS, at(10)).map((tool) => tool.name)).toEqual(['Map', 'Newsroom', 'Governmint', 'Flagwright', 'Arms']);
-    expect(liveTools(TOOLS, at(13)).slice(4).map((tool) => [tool.name, tool.door])).toEqual([['Arms', 1], ['Seats', 2], ['Names', 3], ['Cities', 4]]);
-    expect(liveTools(TOOLS, at(25))).toHaveLength(19);
+    expect(liveTools(TOOLS, at(10)).map((tool) => tool.name)).toEqual(['Map', 'Newsroom', 'Governmint', 'Flagwright', 'Seal', 'Arms']);
+    expect(liveTools(TOOLS, at(13)).slice(5).map((tool) => [tool.name, tool.door])).toEqual([['Arms', 1], ['Seats', 2], ['Names', 3], ['Cities', 4]]);
+    expect(liveTools(TOOLS, at(25))).toHaveLength(20);
   });
 
   it('agrees with the calendar on every day', () => {

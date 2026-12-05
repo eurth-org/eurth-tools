@@ -19,9 +19,9 @@ const refused = (text: string): string => {
 };
 
 describe('the sections file', () => {
-  it('is sound and covers the sixteen sections of the profile, in its order', () => {
+  it('is sound and covers the seventeen sections of the profile, in its order', () => {
     expect(checkSections(SECTIONS, TOOLS)).toEqual([]);
-    expect(SECTIONS.map((info) => info.section)).toEqual(['identity', 'flag', 'arms', 'government', 'seats', 'names', 'stats', 'dynasty', 'calendar', 'timeline', 'bank', 'passport', 'rank', 'cities', 'anthem', 'wiki']);
+    expect(SECTIONS.map((info) => info.section)).toEqual(['identity', 'flag', 'arms', 'government', 'seats', 'names', 'stats', 'dynasty', 'calendar', 'timeline', 'bank', 'passport', 'rank', 'cities', 'anthem', 'wiki', 'seal']);
   });
 
   it('gives each section to the tool that writes it', () => {
@@ -43,20 +43,21 @@ describe('the sections file', () => {
 });
 
 describe('the sections the page may know', () => {
-  it('on 9 December are identity, without a link, and the two live tools', () => {
+  it('on 9 December are identity, without a link, and the three live tools', () => {
     expect(liveSections(SECTIONS, TOOLS, at(9))).toEqual([
       { section: 'identity', label: 'Identity' },
       { section: 'flag', label: 'Flag', tool: { name: 'Flagwright', url: 'https://flag.eurth.org', host: 'flag.eurth.org' } },
       { section: 'government', label: 'Government', tool: { name: 'Governmint', url: 'https://gov.eurth.org', host: 'gov.eurth.org' } },
+      { section: 'seal', label: 'Seal', tool: { name: 'Seal', url: 'https://seal.eurth.org', host: 'seal.eurth.org' } },
     ]);
   });
 
   it('grow by a section as each door opens, and identity gains its tool on the 23rd', () => {
-    expect(liveSections(SECTIONS, TOOLS, at(10)).map((s) => s.section)).toEqual(['identity', 'flag', 'arms', 'government']);
-    expect(liveSections(SECTIONS, TOOLS, at(15)).map((s) => s.section)).toEqual(['identity', 'flag', 'arms', 'government', 'seats', 'names', 'stats', 'dynasty', 'cities']);
+    expect(liveSections(SECTIONS, TOOLS, at(10)).map((s) => s.section)).toEqual(['identity', 'flag', 'arms', 'government', 'seal']);
+    expect(liveSections(SECTIONS, TOOLS, at(15)).map((s) => s.section)).toEqual(['identity', 'flag', 'arms', 'government', 'seats', 'names', 'stats', 'dynasty', 'cities', 'seal']);
     expect(liveSections(SECTIONS, TOOLS, at(22))[0]?.tool).toBeUndefined();
     expect(liveSections(SECTIONS, TOOLS, at(23))[0]?.tool?.name).toBe('Wiki');
-    expect(liveSections(SECTIONS, TOOLS, at(25))).toHaveLength(16);
+    expect(liveSections(SECTIONS, TOOLS, at(25))).toHaveLength(17);
   });
 
   it.each(Array.from({ length: 17 }, (_, i) => i + 9))('on %i December hold nothing about a locked tool', (day) => {
@@ -85,16 +86,18 @@ describe('reading a profile', () => {
     expect(nation.empty).toEqual([
       { section: 'identity', label: 'Identity' },
       { section: 'government', label: 'Government', href: 'https://gov.eurth.org', toolName: 'Governmint' },
+      { section: 'seal', label: 'Seal', href: 'https://seal.eurth.org', toolName: 'Seal' },
     ]);
     expect(nation.more).toBe(0);
   });
 
-  it('on 9 December shows three sections of the full example and counts the other thirteen', () => {
+  it('on 9 December shows three sections of the full example, Seal still to do, and counts the other thirteen', () => {
     const nation = read(example('calderwyn'), opening);
     expect(nation.name).toBe('Calderwyn');
     expect(nation.filled.map((s) => s.label)).toEqual(['Identity', 'Flag', 'Government']);
     expect(nation.filled[0]?.href).toBeUndefined();
-    expect(nation.empty).toEqual([]);
+    // Calderwyn is frozen as it was in @eurth/profile 1.0.0, before the seal section.
+    expect(nation.empty).toEqual([{ section: 'seal', label: 'Seal', href: 'https://seal.eurth.org', toolName: 'Seal' }]);
     expect(nation.more).toBe(13);
   });
 
@@ -108,7 +111,7 @@ describe('reading a profile', () => {
   it('reads the mid-sized example', () => {
     const nation = read(example('vantmoor'), everything);
     expect(nation.filled.map((s) => s.section)).toEqual(['identity', 'flag', 'government', 'stats', 'cities']);
-    expect(nation.empty).toHaveLength(11);
+    expect(nation.empty).toHaveLength(12);
   });
 
   const profile = (sections: Record<string, unknown>) => JSON.stringify({ meta: { schema: 1, nation: 'Testland', updated: '2026-12-01T00:00:00Z' }, ...sections });
@@ -224,8 +227,8 @@ describe('the words for a nation', () => {
 
   it('describe the result in a sentence or two', () => {
     const opening = liveSections(SECTIONS, TOOLS, at(9));
-    expect(describeNation(read(example('hesperwick'), opening), false)).toBe('Hesperwick has 1 of 3 sections filled: Flag. Still to do: Identity and Government.');
-    expect(describeNation(read(example('calderwyn'), opening), false)).toBe("Calderwyn has 3 of 3 sections filled: Identity, Flag and Government. And 13 more sections, for doors that haven't opened yet.");
-    expect(describeNation(read('{"meta":{"schema":1}}', opening), false)).toBe('This nation has none of 3 sections filled yet.');
+    expect(describeNation(read(example('hesperwick'), opening), false)).toBe('Hesperwick has 1 of 4 sections filled: Flag. Still to do: Identity, Government and Seal.');
+    expect(describeNation(read(example('calderwyn'), opening), false)).toBe("Calderwyn has 3 of 4 sections filled: Identity, Flag and Government. Still to do: Seal. And 13 more sections, for doors that haven't opened yet.");
+    expect(describeNation(read('{"meta":{"schema":1}}', opening), false)).toBe('This nation has none of 4 sections filled yet.');
   });
 });

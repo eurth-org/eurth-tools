@@ -2,6 +2,19 @@
   "$comment": "Every release of every Eurth tool, for tools.eurth.org/changelog. Newest first. tool: the id in @eurth/style's tools.json. date: the Brussels day, YYYY-MM-DD; time (HH:MM) where it is known. Releases of one day are shown in this file's order, so keep the newest on top. title: sentence case, no full stop. notes: a sentence each. A release shows only once its tool has launched and its day has come, and is held back while it mentions a tool whose door is still closed, so entries can be written ahead. Please don't spoil the doors.",
   "releases": [
     {
+      "tool": "seal",
+      "date": "2026-12-05",
+      "version": "0.1.0",
+      "title": "Seal opens",
+      "notes": [
+        "Make a wax seal pressed onto the page, a pendant seal on a ribbon, cords or a parchment tag, an ink stamp, or a square name seal in red paste.",
+        "Pick the matrix's shape, one or two rims, a legend that fits itself round the edge, and a device: a monogram, a figure, or your nation's arms or flag.",
+        "Seven wax colours, each in two tones, and an uneven edge made from a seed: Press again for a new one.",
+        "Download as SVG, PNG or WebP, alone or at the foot of a document; copy the link, the description or wikitext.",
+        "A guide to seals, a glossary of 38 terms and 18 examples."
+      ]
+    },
+    {
       "tool": "flag",
       "date": "2026-11-12",
       "version": "0.1.0",

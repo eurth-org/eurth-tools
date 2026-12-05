@@ -49,7 +49,8 @@ describe('the hub, for every day from 9 to 25 December', () => {
     const hub = hubAt(DATA, moment);
     const due = Math.max(0, Math.min(15, Number(day.slice(8, 10)) - 9));
     expect(hub.calendar.open).toBe(due);
-    expect(hub.live).toHaveLength(4 + due);
+    // The four live before advent, Seal (live since 5 December, with no door) and the open doors.
+    expect(hub.live).toHaveLength(5 + due);
     expect(hub.calendar.doors.filter((door) => door.state === 'open').map((door) => door.door)).toEqual(Array.from({ length: due }, (_, i) => i + 1));
     expect(hub.calendar.today).toBe(due >= 1 && day < '2026-12-25' ? due : undefined);
     expect(Boolean(hub.card)).toBe(day >= '2026-12-24');
@@ -57,9 +58,9 @@ describe('the hub, for every day from 9 to 25 December', () => {
 
   it('on the 9th names no advent tool at all', () => {
     const hub = hubAt(DATA, new Date(days[0] ?? ''));
-    expect(hub.live.map((tool) => tool.name)).toEqual(['Map', 'Newsroom', 'Governmint', 'Flagwright']);
+    expect(hub.live.map((tool) => tool.name)).toEqual(['Map', 'Newsroom', 'Governmint', 'Flagwright', 'Seal']);
     expect(hub.calendar.doors.every((door) => door.state === 'locked')).toBe(true);
-    expect(hub.sections.map((section) => section.section)).toEqual(['identity', 'flag', 'government']);
+    expect(hub.sections.map((section) => section.section)).toEqual(['identity', 'flag', 'government', 'seal']);
     expect(hub.card).toBeUndefined();
     expect(hub.heldReleases).toBe(0);
   });

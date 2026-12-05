@@ -85,7 +85,8 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
 
   it.each(DAYS)('built for %s, there is a mark for each open door and each live tool, and no other', (moment) => {
     // The home page shows an open door's tool twice: behind its door, and under "Already live".
-    expect(count(page(dirOf(moment), 'index.html'), MARK), 'index.html').toBe(4 + 2 * due(moment));
+    // Five live without a door: the four before advent and Seal (5 December).
+    expect(count(page(dirOf(moment), 'index.html'), MARK), 'index.html').toBe(5 + 2 * due(moment));
     expect(count(page(dirOf(moment), 'advent/index.html'), MARK), 'advent/index.html').toBe(due(moment));
   });
 
@@ -124,15 +125,15 @@ describe.skipIf(SKIP)('no hints: the site built for every day from 9 to 25 Decem
     }
   });
 
-  it('on the 9th, the day the hub opens, every door is locked and only the four live tools are named', () => {
+  it('on the 9th, the day the hub opens, every door is locked and only the five live tools are named', () => {
     const html = page(dirOf(DAYS[0] ?? ''), 'index.html');
     expect(count(html, LOCKED)).toBe(15);
-    expect(count(html, /class="[^"]*\blive-card\b/g)).toBe(4);
-    for (const name of ['Map', 'Newsroom', 'Governmint', 'Flagwright']) expect(html).toContain(name);
+    expect(count(html, /class="[^"]*\blive-card\b/g)).toBe(5);
+    for (const name of ['Map', 'Newsroom', 'Governmint', 'Flagwright', 'Seal']) expect(html).toContain(name);
   });
 
   it('each day lists the tools that are live, one more each day', () => {
-    for (const moment of DAYS) expect(count(page(dirOf(moment), 'index.html'), /class="[^"]*\blive-card\b/g), dayOf(moment)).toBe(4 + due(moment));
+    for (const moment of DAYS) expect(count(page(dirOf(moment), 'index.html'), /class="[^"]*\blive-card\b/g), dayOf(moment)).toBe(5 + due(moment));
   });
 
   it('after the 24th the calendar is "Advent 2026", with every door open and none marked', () => {
