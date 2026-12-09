@@ -81,11 +81,12 @@ Built on 28 and 29 November 2026 (releases 0.2.0 to 0.5.0, below). Still open:
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
 
-## 9 December 2026: nothing moves while the page arrives (0.5.2)
+## 9 December 2026: nothing moves while the page arrives (0.5.2, 0.5.3)
 
 - **Lighthouse in CI sometimes measured a layout shift of 0.4 to 0.7** on the advent and home pages, and stopped the deploy (0.4.0 on 28 November, 0.5.1 on 9 December; a re-run passed). It never showed on a Mac. Caught on GitHub's machines with a throwaway branch that ran Lighthouse there and printed what moved: on Linux, where a scrollbar takes room, the page starts shorter than the window while it is still arriving, and the scrollbar that appears a moment later pushes everything 7 pixels to the left. In that same frame the calendar had grown, and a snowflake fixed to the foot of its strip had been moved hundreds of pixels by the layout. Lighthouse multiplies how much of the screen moved by how far the furthest thing moved, so a tiny nudge of the whole page times one flake's long jump made a large score. The fix of 0.4.1 (the heading's pictures) was not the cause.
-- **Two fixes, each enough on its own:** the page keeps a scrollbar's room from the first paint (`scrollbar-gutter: stable`, `src/styles/steady.css`), and a snowflake is fixed to the head of its strip, so only the strip's transform moves it.
-- **For Foundations:** `scrollbar-gutter: stable` belongs in @eurth/style. Every tool's page is nudged by the arriving scrollbar on Windows and Linux (Lighthouse shows 0.0026 for it on the hub's other pages), and any tool that also moves something far in that frame will fail CI the same way.
+- **The fix:** a snowflake is fixed to the head of its strip, so only the strip's transform moves it and the layout never does.
+- **Tried and taken out again (0.5.3):** keeping a scrollbar's room from the first paint (`scrollbar-gutter: stable`) stops the nudge itself, but the shell's scroll line then ends 15 pixels short of the window on Linux and the suite's smoke test fails on it. That test passes on a Mac, so it only showed in CI. 0.5.2 never deployed.
+- **For Foundations:** every tool's page is nudged 7 pixels by the arriving scrollbar on Windows and Linux (Lighthouse shows 0.0026 for it on each of the hub's pages). On its own that is harmless, but any tool that also moves something far by layout in that frame will fail CI the way the hub did. `scrollbar-gutter: stable` in @eurth/style would end it, together with a scroll line and a smoke test that allow for the gutter.
 
 ## 9 December 2026: one About in the bar (0.5.1)
 

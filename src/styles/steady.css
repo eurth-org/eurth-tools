@@ -1,7 +1,0 @@
-/* The page keeps a scrollbar's room from the first paint. Where scrollbars take room (Windows,
-   Linux, a Mac set to always show them), a page that is still arriving starts shorter than the
-   window, and the scrollbar that appears a moment later pushes everything a few pixels to the
-   left. With the room kept, nothing moves. Worth having in @eurth/style for every tool. */
-html {
-  scrollbar-gutter: stable;
-}

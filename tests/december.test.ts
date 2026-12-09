@@ -79,10 +79,13 @@ describe('nothing shifts while the page arrives', () => {
     expect(/@keyframes snow-fall \{[^@]*\}/.exec(css)?.[0] ?? '').toMatch(/to \{\s*transform: translateY\(100%\);/);
   });
 
-  it("the page keeps a scrollbar's room from the first paint, on every page", () => {
-    expect(readFileSync('src/styles/steady.css', 'utf8')).toMatch(/html \{\s*scrollbar-gutter: stable;/);
-    expect(readFileSync('src/components/Season.astro', 'utf8')).toContain("import '../styles/steady.css';");
-    for (const page of ['index', 'advent', 'about', 'changelog', '404']) expect(readFileSync(`src/pages/${page}.astro`, 'utf8'), page).toContain('<Season slot="head" />');
+  it('nothing in the calendar is fixed to its foot except the trees, which come last', () => {
+    // Anything fixed to the foot of the calendar moves each time the calendar grows while the
+    // page arrives. The row of trees is the last thing in it, so it is only placed once.
+    const footed = [...css.matchAll(/([^{}]+)\{[^}]*\bbottom: 0;[^}]*\}/g)].map((rule) => (rule[1] ?? '').trim().split('\n').pop()?.trim());
+    expect(footed).toEqual(['.treeline', '.snowfall span']);
+    const markup = source.slice(source.indexOf('<section'), source.indexOf('<style>'));
+    expect(markup.indexOf('class="treeline"')).toBeGreaterThan(markup.lastIndexOf('</ol>'));
   });
 });
 
