@@ -4,15 +4,21 @@
 # 15 November; the first run that changes it is on the 9th, for door 1, and the last, on the
 # 24th, builds the site for the 25th.
 #
-# It starts itself. GitHub starts scheduled runs hours late, so this is scheduled every half hour
-# from 11:07 to 22:37 UTC (midnight in Brussels is 23:00 UTC). Whichever run comes first in the
-# last twelve hours holds the door, handing on to a fresh run every five hours, and lets the
-# build go forty minutes before midnight. The other runs see the door is held and stop without
-# an error. A run that starts after midnight belongs to the next night.
+# It starts itself, and each night starts the next. The run that opens one door first starts the
+# run that holds the next (last, below, is the calendar's last door: 25 December), so from door 2
+# on no night waits for GitHub's scheduler. That scheduler started none of this workflow's runs
+# on 9 December, and door 1 was opened by hand, three minutes late.
 #
-# Nothing to do by hand; pressing Run workflow any time in the last twelve hours does the same.
-# If midnight has already passed, run Nightly instead: it builds for the moment it runs and
-# deploys if the site has changed. To rehearse the holding and handing on in five minutes, with a
+# The schedule is the net under that chain: every half hour from 11:07 to 22:37 UTC (midnight in
+# Brussels is 23:00 UTC), because GitHub starts scheduled runs hours late. A run that finds no
+# holder holds the coming midnight itself, from as much as a day before, handing on to a fresh
+# run every five hours, and lets the build go forty minutes before midnight. A run that finds
+# the door held stops without an error.
+#
+# Nothing to do by hand. If no run is holding (the list of runs shows none in progress), press
+# Run workflow at any hour. If midnight has passed with the door shut, run Nightly instead: it
+# builds for the moment it runs and deploys if the site has changed. To stop the chain, cancel
+# the run that is holding. To rehearse the holding and handing on in five minutes, with a
 # pretend door and no deploy:  gh workflow run advent.yml -f rehearsal=+4
 #
 # All of it lives in @eurth/style (ahead: true is the hub's setting), so there are no steps here.
@@ -40,11 +46,12 @@ jobs:
   advent:
     permissions:
       contents: write
-      # To start the run that takes the door over, and nothing more.
+      # To start the run that takes the door over and the one that holds the next night, and nothing more.
       actions: write
     uses: eurth-org/eurth-style/.github/workflows/tool-nightly.yml@v1
     with:
       ahead: true
+      last: '2026-12-25T00:00:00+01:00'
       rehearsal: ${{ inputs.rehearsal }}
       relay: ${{ inputs.relay }}
     secrets: inherit

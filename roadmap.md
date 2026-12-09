@@ -41,11 +41,7 @@ Confirmed by Stijn on 14 November 2026.
 
 ## Next
 
-- **Door 1 opened three minutes late (10 December 2026).** GitHub started none of the 24 Advent slots of 9 December, so no run held the door. Stijn asked at 00:01; Nightly, started by hand, opened it at 00:03. Why the net of 5 December had a hole: the doorkeeper (`@eurth/style` 1.16.0, `bin/door.mjs`) only picks the hub's door up in the last twelve hours before midnight, and GitHub starts this organisation's scheduled runs five to twenty-three hours late, so a slot can arrive after midnight, where it is thrown away as "too early" for the next one. On the 8th one slot happened to arrive at 22:19 UTC; on the 9th none did.
-  - **Each night until the shared fix lands,** start the next night's holder by hand, any time after midnight: `gh workflow run advent.yml -f relay='<id of any finished Advent run>@<the coming midnight in UTC, e.g. 2026-12-11T23:00:00Z>'`. A run that is handed a door holds it from any distance and hands on every five hours (the same path a holder takes by itself; simulated with `decide()` before the first use). The holder for door 2 was started this way at 00:06 on 10 December ([run 48427087248](https://github.com/eurth-org/eurth-tools/actions/runs/48427087248)). In the last twelve hours a plain `gh workflow run advent.yml` does the same. After midnight with the door still shut: `gh workflow run nightly.yml`.
-  - **The fix, proposed to Foundations on 10 December:** [eurth-org/eurth-style#15](https://github.com/eurth-org/eurth-style/pull/15) (1.17.0). The run that opens the hub's door at midnight starts the next night's holder itself, up to the calendar's last door, so after the first night no door waits for GitHub's scheduler; and the hub's door is held from a day before, so a run that comes after midnight holds the next one. It waits to be merged and tagged.
-  - **Then, here, once `v1` has it:** add `last: '2026-12-25T00:00:00+01:00'` to the `with:` of `advent.yml`. Not before: until the release the reusable workflow doesn't know that input and Advent would not start. From that night on the starting by hand above is over.
-  - The schedule in `advent.yml` (every half hour from 11:07 to 22:37 UTC, since 5 December) stays as it is: a slot that arrives while a holder is running steps aside.
+- **The chain of midnights, to be seen once for real.** Since 0.5.4 each midnight's run starts the next night's holder (see the release below). The first real hand-over is on the evening of 10 December: at about 22:20 UTC the run that builds door 2 should say "Started the holder of the next door, 2026-12-11T23:00:00.000Z" and a new Advent run should appear. If it doesn't: `gh workflow run advent.yml`, at any hour. If midnight passes with a door shut: `gh workflow run nightly.yml`.
 ### Phase 3: launch
 
 - **The status page:** [eurth-org/eurth-status#10](https://github.com/eurth-org/eurth-status/pull/10) is merged (seen on 10 December). Its check "Workers Builds: eurth-status" shows as failing there: look at status.eurth.org.
@@ -53,7 +49,7 @@ Confirmed by Stijn on 14 November 2026.
   - **Forum:** scheduled. Topic 18311 waits in the admin-only Administration category with a timer that publishes it to OOC Planning & Discussion (tag `tool`) at that moment. To change the words, edit the topic; to change the time, the topic's timer.
   - **Discord:** a one-off scheduled task in the Claude desktop app on Stijn's Mac (`eurth-tools-discord-announcement`) posts one message in #wurldbuilding through Chrome. The Mac must be awake, with the app and Chrome open and Discord signed in; if it runs late it posts nothing and says so.
   - **Patreon:** not scheduled. Claude's browsers refuse patreon.com, so Stijn schedules that post himself (public, same time).
-- **Every evening to the 24th:** a holder must be running (see "Door 1 opened three minutes late" above). If none is by 22:45 UTC, start Advent by hand; if midnight has passed, start Nightly by hand.
+- **Every evening to the 24th:** one Advent run should be in progress, holding the door. If none is, start Advent by hand (any hour); if midnight has passed with the door shut, start Nightly by hand.
 - **Each morning, 10 to 25 December:** a look at the Advent run and the new door.
 - **After 25 December:** delete `.github/workflows/advent.yml`; Nightly carries on alone.
 
@@ -84,6 +80,13 @@ Built on 28 and 29 November 2026 (releases 0.2.0 to 0.5.0, below). Still open:
 - The calendar code takes a year, so a 2027 calendar is a new schedule and nothing else. (After the reveal the home page becomes a regular collection: see "The calendar's look".)
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
+
+## 10 December 2026: each midnight starts the next (0.5.4)
+
+- **Door 1 opened three minutes late.** GitHub started none of the 24 Advent slots of 9 December, so no run held the door. Stijn asked at 00:01 ("Is the automated release working? Door 1 should have opened by now."); Nightly, started by hand, opened it at 00:03. The net of 5 December had a hole: the doorkeeper only picked the hub's door up in the last twelve hours before midnight, and GitHub starts this organisation's scheduled runs five to twenty-three hours late, so a slot that arrived after midnight was turned away as too early for the next one. On the 8th one slot happened to arrive at 22:19 UTC; on the 9th none did.
+- **The fix is in the suite:** [eurth-org/eurth-style#15](https://github.com/eurth-org/eurth-style/pull/15), released as @eurth/style 1.17.0 that same night. The run that opens one door first starts the run that holds the next, up to the calendar's last door, so after the first night no door waits for GitHub's scheduler; and the hub's door is held from a day before, so a run that comes after midnight holds the next one.
+- **Here:** `advent.yml` passes `last: '2026-12-25T00:00:00+01:00'`. The schedule (every half hour from 11:07 to 22:37 UTC) stays as the net under the chain, and Nightly under both.
+- **Door 2's holder was started by hand** at 00:06 on 10 December ([run 48427087248](https://github.com/eurth-org/eurth-tools/actions/runs/48427087248)), with the workflow's own hand-over input, before the fix existed. Its later runs read the new doorkeeper, so it is the first link of the chain.
 
 ## 9 December 2026: nothing moves while the page arrives (0.5.2, 0.5.3)
 

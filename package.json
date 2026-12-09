@@ -1,7 +1,7 @@
 {
   "name": "eurth-tools",
   "private": true,
-  "version": "0.5.3",
+  "version": "0.5.4",
   "type": "module",
   "description": "The hub for Eurth's free worldbuilding tools, at tools.eurth.org, with an advent calendar that opens one new tool a day.",
   "license": "Apache-2.0",
