@@ -41,7 +41,10 @@ Confirmed by Stijn on 14 November 2026.
 
 ## Next
 
-- **Advent holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `advent.yml` is now scheduled every half hour from 11:07 to 22:37 UTC on 8 to 24 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run advent.yml -f rehearsal=+4`, which deploys nothing.
+- **Door 1 opened three minutes late (10 December 2026).** GitHub started none of the 24 Advent slots of 9 December, so no run held the door. Stijn asked at 00:01; Nightly, started by hand, opened it at 00:03. Why the net of 5 December had a hole: the doorkeeper (`@eurth/style` 1.16.0, `bin/door.mjs`) only picks the hub's door up in the last twelve hours before midnight, and GitHub starts this organisation's scheduled runs five to twenty-three hours late, so a slot can arrive after midnight, where it is thrown away as "too early" for the next one. On the 8th one slot happened to arrive at 22:19 UTC; on the 9th none did.
+  - **Each night until the shared fix lands,** start the next night's holder by hand, any time after midnight: `gh workflow run advent.yml -f relay='<id of any finished Advent run>@<the coming midnight in UTC, e.g. 2026-12-11T23:00:00Z>'`. A run that is handed a door holds it from any distance and hands on every five hours (the same path a holder takes by itself; simulated with `decide()` before the first use). The holder for door 2 was started this way at 00:06 on 10 December ([run 48427087248](https://github.com/eurth-org/eurth-tools/actions/runs/48427087248)). In the last twelve hours a plain `gh workflow run advent.yml` does the same. After midnight with the door still shut: `gh workflow run nightly.yml`.
+  - **For Foundations, the fix:** the run that opens the hub's door at midnight should start the next night's holder itself (a dispatch with `relay`, as it already does when handing on), so the chain never depends on GitHub's scheduler after the first night; the half-hourly schedule stays as the net. Or, less sure: a horizon of 24 hours for the hub with the cron on every hour of the day.
+  - The schedule in `advent.yml` (every half hour from 11:07 to 22:37 UTC, since 5 December) stays as it is: a slot that arrives while a holder is running steps aside.
 ### Phase 3: launch
 
 - **The status page:** merge [eurth-org/eurth-status#10](https://github.com/eurth-org/eurth-status/pull/10), which deploys it, and look at status.eurth.org afterwards.
@@ -49,7 +52,7 @@ Confirmed by Stijn on 14 November 2026.
   - **Forum:** scheduled. Topic 18311 waits in the admin-only Administration category with a timer that publishes it to OOC Planning & Discussion (tag `tool`) at that moment. To change the words, edit the topic; to change the time, the topic's timer.
   - **Discord:** a one-off scheduled task in the Claude desktop app on Stijn's Mac (`eurth-tools-discord-announcement`) posts one message in #wurldbuilding through Chrome. The Mac must be awake, with the app and Chrome open and Discord signed in; if it runs late it posts nothing and says so.
   - **Patreon:** not scheduled. Claude's browsers refuse patreon.com, so Stijn schedules that post himself (public, same time).
-- **9 December, 22:30 UTC:** the Advent run that opens door 1 at midnight (the run on the 8th changes nothing). On any evening from then to the 24th: if it hasn't started by 22:45 UTC, start Advent by hand; if midnight has passed, start Nightly by hand.
+- **Every evening to the 24th:** a holder must be running (see "Door 1 opened three minutes late" above). If none is by 22:45 UTC, start Advent by hand; if midnight has passed, start Nightly by hand.
 - **Each morning, 10 to 25 December:** a look at the Advent run and the new door.
 - **After 25 December:** delete `.github/workflows/advent.yml`; Nightly carries on alone.
 
