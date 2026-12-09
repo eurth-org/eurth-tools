@@ -173,7 +173,7 @@ export function aboutCopy({ github }: { github: boolean }): { title: string; des
   return {
     title: "About Eurth's free worldbuilding tools: who makes them and why",
     description: "Who makes Eurth's worldbuilding tools and why they are free forever: no ads, no analytics, no trackers, no cookies and no accounts. Made for fiction and fun.",
-    heading: 'About the tools',
+    heading: 'Who makes the tools, and why',
     intro: 'Small, sharp tools for people who build worlds, made by people who have been building one together since 2004.',
     sections: [
       {

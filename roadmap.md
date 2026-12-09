@@ -81,6 +81,11 @@ Built on 28 and 29 November 2026 (releases 0.2.0 to 0.5.0, below). Still open:
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
 
+## 9 December 2026: one About in the bar (0.5.1)
+
+- **Two pills said "About".** Since @eurth/style 1.15.0 every tool has the suite's About pill, which opens the About window; the hub's own page at /about/ was also called "About", so the bar showed the word twice, side by side. The page is now **"Who and why"** in the bar (and its heading "Who makes the tools, and why"); its address is unchanged. Stijn spotted it.
+- **Every page in the bar has its icon,** as the handbook asks: a toolbox for All tools (it had the makers' pencil), a calendar for Advent, a clock for Changelog and people for Who and why. On a phone the pages you're not on now show as icons, and the bar takes two rows where it took three.
+
 ## 5 December 2026: Seal is live
 
 - **Seal opened today** (seal.eurth.org), with no door, on Stijn's word; `tools.json` in `@eurth/style` 1.15.3 says so. Its `seal` line is last in `src/data/sections.json`, as in the profile; its mark is in `src/data/marks/`; its first release is in the changelog. The tests now count five tools live without a door, not four, and the frozen Calderwyn shows Seal as still to do.
