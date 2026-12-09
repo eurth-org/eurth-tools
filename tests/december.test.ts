@@ -67,6 +67,25 @@ describe('nothing shifts when the pictures arrive', () => {
   });
 });
 
+describe('nothing shifts while the page arrives', () => {
+  const source = readFileSync('src/components/Calendar.astro', 'utf8');
+  const css = source.slice(source.indexOf('<style>'));
+
+  it('a snowflake is fixed to the head of its strip, so a growing calendar never moves it by layout', () => {
+    const rule = /\.snowfall img \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/\btop: 0;/);
+    expect(rule).not.toMatch(/\bbottom:/);
+    // What moves it is the strip's transform alone.
+    expect(/@keyframes snow-fall \{[^@]*\}/.exec(css)?.[0] ?? '').toMatch(/to \{\s*transform: translateY\(100%\);/);
+  });
+
+  it("the page keeps a scrollbar's room from the first paint, on every page", () => {
+    expect(readFileSync('src/styles/steady.css', 'utf8')).toMatch(/html \{\s*scrollbar-gutter: stable;/);
+    expect(readFileSync('src/components/Season.astro', 'utf8')).toContain("import '../styles/steady.css';");
+    for (const page of ['index', 'advent', 'about', 'changelog', '404']) expect(readFileSync(`src/pages/${page}.astro`, 'utf8'), page).toContain('<Season slot="head" />');
+  });
+});
+
 describe('only tokens', () => {
   const COLOUR = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/i;
   const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');

@@ -238,18 +238,22 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
     pointer-events: none;
   }
 
-  /* A flake rides at the foot of a strip as tall as the calendar; the strip slides down its own
-     height, so the flake falls from the head to the foot however tall the calendar stands. */
+  /* A flake rides at the head of a strip as tall as the calendar; the strip slides down its own
+     height, so the flake falls from the head to the foot however tall the calendar stands.
+     At the head, not the foot: while a page is still arriving the calendar grows, and a flake
+     fixed to the strip's foot was moved by the layout each time. Lighthouse counted that as a
+     layout shift, and in a frame where the scrollbar also appeared it made the whole page's
+     score (0.4 to 0.7 on GitHub's machines). Now only the strip's transform moves a flake. */
   .snowfall span {
     position: absolute;
     top: 0;
     bottom: 0;
-    transform: translateY(calc(var(--rest) * -1%));
+    transform: translateY(calc(var(--rest) * 1%));
   }
 
   .snowfall img {
     position: absolute;
-    bottom: 0;
+    top: 0;
     left: 0;
     width: 100%;
     height: auto;
@@ -268,10 +272,10 @@ const flakes = Array.from({ length: 30 }, (_, i) => ({
 
   @keyframes snow-fall {
     from {
-      transform: translateY(-100%);
+      transform: translateY(calc(var(--space-12) * -1));
     }
     to {
-      transform: translateY(0);
+      transform: translateY(100%);
     }
   }
 
