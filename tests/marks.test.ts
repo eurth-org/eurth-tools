@@ -6,10 +6,11 @@ import { calendarAt } from '../src/hub/doors.js';
 import { hubAt, type HubData } from '../src/hub/index.js';
 import { liveTools } from '../src/hub/live.js';
 import { lookAt } from '../src/hub/look.js';
-import { markFingerprints, marksAt, markUrl, type MarkFiles } from '../src/hub/marks.js';
+import { markFingerprints, marksAt, markUrl, standingIn, withStandIns, type MarkFiles } from '../src/hub/marks.js';
 import type { SectionInfo } from '../src/hub/sections.js';
 import { describeFinding, findSpoilers, secretsAt } from '../src/hub/spoilers.js';
-import { at, everythingIn, KNOWN_MARKS, MARKS, TOOLS } from './helpers.js';
+import { MARK_ART } from '../src/content/copy.js';
+import { at, everythingIn, findTool, KNOWN_MARKS, MARKS, STAND_INS, TOOLS } from './helpers.js';
 
 // Three made-up marks. Each carries the same yurt, as real marks do, and something of its own.
 const YURT = 'M68.9,319L46,384.1L111,384.1L124.8,332.6L132.1,332.6L145.9,384.1Z';
@@ -118,6 +119,51 @@ describe('the hub with the real marks', () => {
       expect(svg).not.toMatch(/<script|<foreignObject|\son\w+\s*=|javascript:/i);
       expect(svg.length).toBeLessThan(40_000);
     }
+  });
+});
+
+describe('a mark the hub drew for a site', () => {
+  const DRAWN: MarkFiles = { map: mark('M2 2h60v60H2z'), flag: mark('M9 9h9v9H9z') };
+
+  it("stands in where a tool has none of its own, and gives way to the tool's own", () => {
+    const all = withStandIns(FILES, DRAWN);
+    expect(all.map).toBe(DRAWN.map);
+    expect(all.flag).toBe(FILES.flag);
+    expect(all.arms).toBe(FILES.arms);
+  });
+
+  it('is credited only where it is shown', () => {
+    expect(standingIn(['flag', 'map', 'news'], FILES, DRAWN)).toEqual(['map']);
+    expect(standingIn(['flag'], FILES, DRAWN)).toEqual([]);
+  });
+
+  it('never reaches a page before its tool has launched', () => {
+    const early = withStandIns(FILES, { dynasty: mark('M1 1h62v62H1z') });
+    expect(Object.keys(marksAt(TOOLS, at(9), early))).not.toContain('dynasty');
+  });
+
+  it('is drawn only for a site that was live before the calendar: never for a tool behind a door', () => {
+    expect(Object.keys(STAND_INS).sort()).toEqual(['map', 'news']);
+    for (const [id, svg] of Object.entries(STAND_INS)) {
+      const tool = findTool(id);
+      expect(tool, `${id}.svg belongs to a tool`).toBeDefined();
+      expect(tool?.door, id).toBeUndefined();
+      expect(Date.parse(tool?.launch ?? ''), id).toBeLessThan(at(9).getTime());
+      expect(svg).toMatch(/^<svg[\s>]/);
+      expect(svg).not.toMatch(/<script|<foreignObject|\son\w+\s*=|javascript:|(href|src)\s*=/i);
+      expect(svg.length).toBeLessThan(8_000);
+    }
+    // The newspaper carries the suite's yurt; the globe has its own drawing of it.
+    expect(markFingerprints(STAND_INS.news ?? '', []).some((shape) => shape.startsWith('m68.9,319l46,384.1'))).toBe(true);
+  });
+
+  it("is in the hub's own view of Map and Newsroom, and somebody else's picture has its credit", () => {
+    const DATA: HubData = { tools: TOOLS, releases: [], sections: [], marks: withStandIns(MARKS, STAND_INS) };
+    const live = hubAt(DATA, at(24, 12)).live;
+    for (const id of standingIn(Object.keys(STAND_INS), MARKS, STAND_INS)) expect(live.find((tool) => tool.id === id)?.mark, id).toBe(markUrl(STAND_INS[id] as string));
+    // The newspaper is Twemoji's (CC BY 4.0); the globe is Eurth's own.
+    expect(Object.keys(MARK_ART)).toEqual(['news']);
+    expect(MARK_ART.news?.licence.href).toContain('creativecommons.org/licenses/by/4.0');
   });
 });
 

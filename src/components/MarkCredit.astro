@@ -1,0 +1,24 @@
+---
+// The footer's line for a mark the hub drew from somebody else's picture: whose it is, where
+// from and under which licence (CC BY asks for exactly this). On the page that shows the mark.
+import { ref } from '@eurth/style/build';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
+import { faPaintbrush } from '@fortawesome/free-solid-svg-icons';
+import { site } from '../../eurth.config.mjs';
+import type { MARK_ART } from '../content/copy.js';
+
+interface Props {
+  art: (typeof MARK_ART)[string][];
+  /** Whether pages may link to GitHub yet: the source is there. */
+  github: boolean;
+}
+const { art, github } = Astro.props;
+---
+
+{
+  art.map((item) => (
+    <ThanksItem icon={faPaintbrush}>
+      {item.text}{' '}{github ? <a href={ref(item.source.href, site.host)}>{item.source.label}</a> : item.source.label}{' '}{item.by}{' '}(<a href={ref(item.licence.href, site.host)}>{item.licence.label}</a>), {item.change}.
+    </ThanksItem>
+  ))
+}

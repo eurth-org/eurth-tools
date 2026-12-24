@@ -30,6 +30,20 @@ export function marksAt(tools: readonly Tool[], at: Date, files: MarkFiles): Rec
   return marks;
 }
 
+/**
+ * Every mark by tool id: each tool's own, and where a tool has none, the one the hub has drawn
+ * for it (src/art/marks/). The hub draws only for sites that were live before the calendar and
+ * carry the plain yurt; a tool's own mark wins the day it draws one.
+ */
+export function withStandIns(own: MarkFiles, standIns: MarkFiles): MarkFiles {
+  return { ...standIns, ...own };
+}
+
+/** Which of these tools are shown with a mark the hub drew: for crediting whose drawing it is. */
+export function standingIn(ids: readonly string[], own: MarkFiles, standIns: MarkFiles): string[] {
+  return ids.filter((id) => Boolean(standIns[id]) && !own[id]);
+}
+
 const TELLING = /\b(?:d|points|transform)\s*=\s*(?:"([^"]+)"|'([^']+)')/g;
 const MIN_LENGTH = 16;
 

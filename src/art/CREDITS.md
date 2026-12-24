@@ -19,6 +19,19 @@ What was changed: colours (the originals are black), a dark board behind the doo
 
 The credit is in the footer of every page that shows the doors (`src/components/ArtCredit.astro`).
 
+## Marks for Map and Newsroom
+
+Two sites carry only the plain yurt, so the hub draws their marks for the "Already live" cards, in `marks/` (the same script makes them). A site's own mark replaces the hub's the day it draws one.
+
+| Original | Author | Licence | Source | Used for |
+| --- | --- | --- | --- | --- |
+| `globe.svg` | Stijn, for Eurth | Eurth's own | Handed over by Stijn on 24 December 2026 | Map's mark: `marks/map.svg` |
+| `newspaper.svg` | Twitter, Inc and other contributors (Twemoji, `1f4f0.svg`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [jdecked/twemoji](https://github.com/jdecked/twemoji), fetched on 24 December 2026 | Newsroom's mark: `marks/news.svg` |
+
+What was changed: the globe's frame is drawn in to the globe (the original has wide margins) and its numbers are rounded to a tenth. The newspaper's blue picture is recoloured to Eurth blue and the Eurth yurt from @eurth/style is set in it, in white.
+
+The newspaper's credit is in the footer of the home page while it is shown (`src/components/MarkCredit.astro`).
+
 The tools' own marks in `src/data/marks/` are another matter: each belongs to its tool and is fetched from that tool's repository (`tools/fetch-marks.mjs`).
 
 The hub's own mark, `mark.svg` (a blue toolbox with the yurt on its side), is nobody else's art: plain shapes and the Eurth yurt from @eurth/style, put together by the same script. `npm run images` makes the favicon, the icons and the sharing image from it.

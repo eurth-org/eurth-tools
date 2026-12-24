@@ -86,6 +86,15 @@ Built on 28 and 29 November 2026 (releases 0.2.0 to 0.5.0, below). Still open:
 - A feed (RSS) of the changelog.
 - The changelog filled by each tool's own releases, read at build time, in place of a file kept by hand.
 
+## 24 December 2026: marks for Map and Newsroom (0.5.5)
+
+Stijn asked for two pictures on the "Already live" cards, saw the candidates first and chose.
+
+- **Map** shows Eurth's globe on its stand, from Stijn's own drawing: the four shapes as they are, the frame drawn in to the globe.
+- **Newsroom** shows the newspaper emoji with a small white yurt in its picture, which is now Eurth blue. The newspaper is Twemoji's (CC BY 4.0): the original is in `src/art/originals/`, the credit in `src/art/CREDITS.md` and in the home page's footer. The footer names Twemoji and links to it from 25 December, when pages may link to GitHub. An emoji as a site's mark is another exception to the handbook's "no emoji in the interface", as asked.
+- **Where they live.** `src/art/marks/`, made by `npm run art`, and not `src/data/marks/`: Map serves the plain yurt as its favicon, and the nightly fetch removes the mark of a tool that does. A mark the hub drew stands in only while a site has none of its own (`withStandIns()` in `src/hub/marks.ts`), and the tests allow one only for a site that was live before the calendar, never for a tool behind a door.
+- **Checked:** the tests, a build for today read in both themes, and the live site after the push.
+
 ## 10 December 2026: each midnight starts the next (0.5.4)
 
 - **Door 1 opened three minutes late.** GitHub started none of the 24 Advent slots of 9 December, so no run held the door. Stijn asked at 00:01 ("Is the automated release working? Door 1 should have opened by now."); Nightly, started by hand, opened it at 00:03. The net of 5 December had a hole: the doorkeeper only picked the hub's door up in the last twelve hours before midnight, and GitHub starts this organisation's scheduled runs five to twenty-three hours late, so a slot that arrived after midnight was turned away as too early for the next one. On the 8th one slot happened to arrive at 22:19 UTC; on the 9th none did.

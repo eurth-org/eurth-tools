@@ -13,9 +13,10 @@ import ArtCredit from '../components/ArtCredit.astro';
 import Calendar from '../components/Calendar.astro';
 import Delight from '../components/Delight.astro';
 import LiveTools from '../components/LiveTools.astro';
+import MarkCredit from '../components/MarkCredit.astro';
 import Mark from '../components/Mark.astro';
 import Season from '../components/Season.astro';
-import { homeCopy, NATION } from '../content/copy.js';
+import { homeCopy, MARK_ART, NATION } from '../content/copy.js';
 import { hubNow } from '../hub/now.js';
 import Nation from '../tool/Nation.svelte';
 
@@ -24,6 +25,8 @@ const copy = homeCopy(hub.calendar, hub.look);
 
 // Links from one Eurth site to another say where the visitor came from.
 const sections = hub.sections.map((section) => (section.tool ? { ...section, tool: { ...section.tool, url: ref(section.tool.url, site.host) } } : section));
+// Marks the hub drew from somebody else's picture, as far as this page shows them.
+const markArt = hub.standIns.flatMap((id) => (MARK_ART[id] ? [MARK_ART[id]] : []));
 const card = hub.card ? NATION.card({ name: hub.card.name, url: ref(hub.card.url, site.host) }) : undefined;
 
 // For search engines: the list of tools, as far as it is public today.
@@ -77,6 +80,7 @@ const itemList = {
 
   <Delight />
   {!hub.look.collection && <ArtCredit slot="thanks" />}
+  {markArt.length > 0 && <MarkCredit slot="thanks" art={markArt} github={hub.github} />}
 </Page>
 
 <style>

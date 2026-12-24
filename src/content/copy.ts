@@ -231,6 +231,21 @@ export const ART = {
   licence: { label: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' },
 } as const;
 
+/**
+ * Whose drawing a mark is, where the hub drew a site's mark from somebody else's picture: by tool
+ * id, for the footer of a page that shows it. The source is a GitHub address, so it is a link
+ * only once pages may link there.
+ */
+export const MARK_ART: Readonly<Record<string, { text: string; source: { label: string; href: string }; by: string; licence: { label: string; href: string }; change: string }>> = {
+  news: {
+    text: "Newsroom's newspaper is from",
+    source: { label: 'Twemoji', href: 'https://github.com/jdecked/twemoji' },
+    by: 'by Twitter and other contributors',
+    licence: { label: 'CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' },
+    change: 'with the Eurth yurt set in it',
+  },
+};
+
 export interface Segment {
   text: string;
   href?: string;

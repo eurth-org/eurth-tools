@@ -17,6 +17,15 @@ export const MARKS: MarkFiles = Object.fromEntries(
     .map((name) => [name.replace(/\.svg$/, ''), readFileSync(new URL(name, marksDir), 'utf8')]),
 );
 
+const standInsDir = new URL('../src/art/marks/', import.meta.url);
+
+/** The marks the hub has drawn for sites that carry only the plain yurt, by tool id (src/art/marks/). */
+export const STAND_INS: MarkFiles = Object.fromEntries(
+  readdirSync(standInsDir)
+    .filter((name) => name.endsWith('.svg'))
+    .map((name) => [name.replace(/\.svg$/, ''), readFileSync(new URL(name, standInsDir), 'utf8')]),
+);
+
 const require = createRequire(import.meta.url);
 const asset = (name: string) => readFileSync(require.resolve(`@eurth/style/assets/${name}`), 'utf8');
 

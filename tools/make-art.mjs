@@ -251,6 +251,33 @@ write(
   </svg>`,
 );
 
+// ---------------------------------------------------------------------------------------------
+// Marks for sites that carry only the plain yurt: Map and Newsroom, on their "Already live"
+// cards. They go in marks/, apart from src/data/marks/, which the nightly fetch rewrites: there a
+// mark of a site that serves the plain yurt is removed. A site's own mark wins the day it draws
+// one (src/hub/marks.ts).
+//
+// Map: Eurth's globe on its stand, Stijn's own drawing. Its four shapes as they are, numbers
+// rounded to a tenth, and the frame drawn in to the globe (the original has wide margins).
+// Newsroom: Twemoji's newspaper (CC BY 4.0), its blue picture in Eurth blue with the yurt in it.
+// ---------------------------------------------------------------------------------------------
+mkdirSync(new URL('marks/', root), { recursive: true });
+const hex = (...rgb) => `#${rgb.map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;
+const tenth = (d) => d.replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n) * 10) / 10));
+const globe = [...original('globe').matchAll(/<path d="([^"]+)" style="fill:rgb\((\d+),(\d+),(\d+)\);"\/>/g)];
+if (globe.length !== 4) throw new Error('The globe should be four shapes: the sphere, the ring on its stand, and the yurt in two parts');
+write(
+  'marks/map.svg',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="11.5 8.5 174 174">
+    <g fill-rule="evenodd" transform="translate(-19 -1)">${globe.map(([, d, r, g, b]) => `<path fill="${hex(r, g, b)}" d="${tenth(d)}"/>`).join('')}</g>
+  </svg>`,
+);
+
+const NEWS_BLUE = '#55ACEE'; // the picture on Twemoji's page: 12 wide, 10 high, its middle at (9, 16)
+const newspaper = original('newspaper').trim();
+if (!newspaper.includes(NEWS_BLUE) || !newspaper.endsWith('</svg>')) throw new Error("The newspaper isn't the drawing this was written for");
+write('marks/news.svg', newspaper.replace(NEWS_BLUE, C.blue).replace(/<\/svg>$/, `${yurtAt(9, 16, 8.6, C.snow)}</svg>`));
+
 // Where the leaf and the opening sit inside the arch's picture, as percentages for the CSS.
 const VB = { x: 20, y: -60, w: 483, h: 588 };
 const pct = (n) => `${Math.round(n * 10000) / 100}%`;

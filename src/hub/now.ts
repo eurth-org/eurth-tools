@@ -11,7 +11,7 @@ import changelog from '../data/changelog.json';
 import sections from '../data/sections.json';
 import type { Release } from './changelog.js';
 import { hubAt, type Hub, type HubData } from './index.js';
-import type { MarkFiles } from './marks.js';
+import { standingIn, withStandIns, type MarkFiles } from './marks.js';
 import type { SectionInfo } from './sections.js';
 import type { Tool } from './tools.js';
 
@@ -19,8 +19,15 @@ import type { Tool } from './tools.js';
 // also holds the marks of tools whose doors are closed: hubAt() hands on only the others.
 const markFiles = import.meta.glob<string>('../data/marks/*.svg', { query: '?raw', import: 'default', eager: true });
 
+// The marks the hub has drawn for sites that carry only the plain yurt (tools/make-art.mjs).
+const standInFiles = import.meta.glob<string>('../art/marks/*.svg', { query: '?raw', import: 'default', eager: true });
+
+function byId(files: Record<string, string>): MarkFiles {
+  return Object.fromEntries(Object.entries(files).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ''), svg]));
+}
+
 function marks(): MarkFiles {
-  return Object.fromEntries(Object.entries(markFiles).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ''), svg]));
+  return withStandIns(byId(markFiles), byId(standInFiles));
 }
 
 /** The data files the hub is made from. */
@@ -31,11 +38,18 @@ export function hubData(): HubData {
 export interface HubNow extends Hub {
   /** Whether pages may link to GitHub yet (from 25 December 2026). */
   github: boolean;
+  /** The live tools shown with a mark the hub drew for them, by id: the footer says whose drawing it is. */
+  standIns: string[];
 }
 
 export function hubNow(): HubNow {
   const at = buildTime();
   const hub = hubAt(hubData(), at);
   if (hub.heldReleases) console.info(`[hub] ${hub.heldReleases} changelog entries are held back until their day comes.`);
-  return { ...hub, github: githubLinksAllowed(at) };
+  const standIns = standingIn(
+    hub.live.map((tool) => tool.id),
+    byId(markFiles),
+    byId(standInFiles),
+  );
+  return { ...hub, github: githubLinksAllowed(at), standIns };
 }
